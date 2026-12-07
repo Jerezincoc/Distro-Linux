@@ -1,0 +1,5 @@
+# Pacotes guardados dentro da ISO para o instalador colocar o GRUB no disco
+grub-pc
+grub-efi-amd64
+grub-efi-amd64-signed
+shim-signed

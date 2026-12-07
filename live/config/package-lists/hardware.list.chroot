@@ -1,0 +1,9 @@
+# Drivers abertos para CPU e GPU AMD (Mesa / RADV)
+amd64-microcode
+firmware-amd-graphics
+firmware-linux-free
+libgl1-mesa-dri
+mesa-vulkan-drivers
+mesa-va-drivers
+vulkan-tools
+gamemode

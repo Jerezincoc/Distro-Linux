@@ -1,0 +1,22 @@
+#!/bin/sh
+# Chamado automaticamente por "lb config". Define como a ISO é montada.
+set -e
+
+. ../distro.conf
+
+lb config noauto \
+	--distribution "${DEBIAN_RELEASE}" \
+	--architectures amd64 \
+	--archive-areas "main contrib non-free non-free-firmware" \
+	--binary-images iso-hybrid \
+	--bootloaders "syslinux grub-efi" \
+	--debian-installer none \
+	--firmware-binary true \
+	--firmware-chroot true \
+	--chroot-squashfs-compression-type xz \
+	--iso-application "${DISTRO_PRETTY_NAME}" \
+	--iso-publisher "${DISTRO_PRETTY_NAME}" \
+	--iso-volume "${DISTRO_NAME}-${DISTRO_VERSION}" \
+	--image-name "${DISTRO_NAME}-${DISTRO_VERSION}" \
+	--bootappend-live "boot=live components quiet locales=pt_BR.UTF-8 keyboard-layouts=br timezone=America/Sao_Paulo hostname=${DISTRO_NAME}" \
+	"${@}"

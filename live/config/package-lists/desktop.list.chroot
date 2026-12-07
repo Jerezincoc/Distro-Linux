@@ -1,0 +1,23 @@
+# Área de trabalho KDE Plasma (Wayland é o padrão no Plasma 6)
+kde-plasma-desktop
+sddm
+plasma-nm
+plasma-pa
+plasma-systemmonitor
+plasma-discover
+plasma-discover-backend-flatpak
+flatpak
+konsole
+dolphin
+kate
+ark
+okular
+gwenview
+kde-spectacle
+kcalc
+partitionmanager
+
+# Português do Brasil
+locales
+task-brazilian-portuguese
+task-brazilian-portuguese-kde-desktop

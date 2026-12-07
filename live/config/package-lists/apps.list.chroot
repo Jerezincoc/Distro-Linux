@@ -1,0 +1,22 @@
+# Navegador
+firefox-esr
+firefox-esr-l10n-pt-br
+
+# Faculdade e cursos
+libreoffice
+libreoffice-l10n-pt-br
+hunspell-pt-br
+
+# 3D
+blender
+
+# Programação (o VS Code entra por um hook, vem do repositório da Microsoft)
+git
+build-essential
+python3
+python3-pip
+python3-venv
+curl
+wget
+ca-certificates
+gpg
