@@ -1,0 +1,6 @@
+#!/bin/sh
+# Ativa o serviço do primeiro boot e tenta instalar o Krohnkite (blocos automáticos).
+set -e
+systemctl enable ipe-primeiro-boot.service || true
+# Krohnkite: se o pacote não existir no Debian 13, o build continua sem ele.
+apt-get install -y kwin-scripts-krohnkite || echo "AVISO: Krohnkite não encontrado no Debian; ficou de fora."

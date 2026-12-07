@@ -1,0 +1,14 @@
+[Unit]
+Description=Ipê: instalar Bottles na primeira vez com internet
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/ipe-primeiro-boot.feito
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ipe-primeiro-boot
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

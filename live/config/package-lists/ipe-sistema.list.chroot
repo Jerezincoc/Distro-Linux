@@ -1,0 +1,37 @@
+# Decidido com o jeremias em 07/12/2026 (peças 1 a 5) + essenciais do plano de pacotes.
+
+# Peça 2: isolar arquivos suspeitos
+firejail
+firejail-profiles
+bubblewrap
+
+# Peça 3: máquinas virtuais descartáveis (Virt-Manager = interface; QEMU/KVM = motor)
+virt-manager
+qemu-system-x86
+qemu-utils
+libvirt-daemon-system
+libvirt-clients
+ovmf
+dnsmasq-base
+swtpm
+
+# Peça 4: programas do Windows
+wine
+wine64
+winetricks
+
+# Dia a dia
+7zip
+unrar
+keepassxc
+timeshift
+mangohud
+
+# Segurança
+ufw
+gufw
+wireguard
+wireguard-tools
+apparmor
+apparmor-utils
+apparmor-profiles

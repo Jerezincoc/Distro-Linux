@@ -1,0 +1,11 @@
+#!/bin/sh
+# Abre um arquivo no programa padrão dele, dentro de uma "caixa" (Firejail):
+# sem internet, sem ver suas outras pastas e com pasta temporária própria.
+# Versão 1: precisa ser testada na prática.
+set -e
+arquivo="$1"
+[ -n "$arquivo" ] || { echo "Uso: ipe-abrir-isolado ARQUIVO"; exit 1; }
+tipo=$(xdg-mime query filetype "$arquivo")
+app=$(xdg-mime query default "$tipo")
+exec firejail --quiet --net=none --private-tmp --private-dev --nosound --whitelist="$arquivo" \
+	gio launch "/usr/share/applications/$app" "$arquivo"

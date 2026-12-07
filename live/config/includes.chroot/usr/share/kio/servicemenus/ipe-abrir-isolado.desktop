@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=application/octet-stream;all/allfiles;
+Actions=abrirIsolado
+X-KDE-Priority=TopLevel
+
+[Desktop Action abrirIsolado]
+Name=Abrir isolado (sem internet)
+Name[pt_BR]=Abrir isolado (sem internet)
+Icon=security-high
+Exec=/usr/local/bin/ipe-abrir-isolado %f

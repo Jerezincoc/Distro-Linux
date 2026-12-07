@@ -1,0 +1,8 @@
+#!/bin/sh
+# Instala o Bottles pelo Flathub quando houver internet. Roda uma vez só.
+set -e
+MARCA=/var/lib/ipe-primeiro-boot.feito
+[ -f "$MARCA" ] && exit 0
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install -y --noninteractive flathub com.usebottles.bottles
+touch "$MARCA"
