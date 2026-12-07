@@ -1,0 +1,64 @@
+name: Gerar ISO
+
+on:
+  workflow_dispatch:        # botão "Run workflow" na aba Actions
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']            # criar uma tag v0.1 publica a ISO em Releases
+    paths-ignore: ['**.md']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço em disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/.ghcup
+          docker image prune -af || true
+          df -h /
+
+      - name: Gerar a ISO (container Debian 13)
+        run: |
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie \
+            bash scripts/build.sh
+
+      - name: Mostrar o fim do log se falhar
+        if: failure()
+        run: tail -n 200 live/build.log || true
+
+      - name: Guardar a ISO como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso
+          path: out/
+          compression-level: 0
+          retention-days: 30
+
+      # O GitHub só aceita arquivos de até 2 GB em Releases,
+      # então a ISO é dividida em partes se for maior.
+      - name: Preparar arquivos da Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          mkdir release
+          cd out
+          ISO=$(ls *.iso)
+          if [ "$(stat -c %s "$ISO")" -gt 2000000000 ]; then
+            split -b 1900M -d "$ISO" "../release/${ISO}.part"
+          else
+            cp "$ISO" ../release/
+          fi
+          cp SHA256SUMS ../release/
+
+      - name: Publicar Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*

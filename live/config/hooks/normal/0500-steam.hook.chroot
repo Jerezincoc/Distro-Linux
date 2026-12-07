@@ -1,0 +1,19 @@
+#!/bin/sh
+# Instala a Steam. Ela precisa de bibliotecas de 32 bits (i386).
+set -e
+
+dpkg --add-architecture i386
+apt-get update
+
+# Aceita a licença da Steam automaticamente (senão o build trava esperando resposta)
+cat <<SEL | debconf-set-selections
+steam steam/question select I AGREE
+steam steam/license note
+steam-installer steam/question select I AGREE
+steam-installer steam/license note
+SEL
+
+DEBIAN_FRONTEND=noninteractive apt-get install -y \
+	steam-installer \
+	mesa-vulkan-drivers:i386 \
+	libgl1-mesa-dri:i386

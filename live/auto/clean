@@ -1,0 +1,6 @@
+#!/bin/sh
+# Chamado por "lb clean": apaga restos de builds anteriores.
+set -e
+lb clean noauto "${@}"
+rm -f config/binary config/bootstrap config/chroot config/common config/source
+rm -f build.log

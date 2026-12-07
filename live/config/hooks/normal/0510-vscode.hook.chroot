@@ -1,0 +1,15 @@
+#!/bin/sh
+# Instala o VS Code a partir do repositório oficial da Microsoft.
+set -e
+
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+	| gpg --dearmor -o /usr/share/keyrings/microsoft.gpg
+
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft.gpg] https://packages.microsoft.com/repos/code stable main" \
+	> /etc/apt/sources.list.d/vscode.list
+
+# Evita que o pacote crie um segundo arquivo de repositório duplicado
+echo "code code/add-microsoft-repo boolean false" | debconf-set-selections
+
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y code
