@@ -11,7 +11,7 @@ ROOT="$PWD"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
-	live-build debootstrap squashfs-tools xorriso isolinux syslinux-common \
+	live-build apt-utils debootstrap squashfs-tools xorriso isolinux syslinux-common \
 	grub-efi-amd64-bin grub-pc-bin mtools dosfstools ca-certificates
 
 cd "$ROOT/live"
