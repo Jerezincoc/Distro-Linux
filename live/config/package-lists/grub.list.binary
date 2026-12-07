@@ -1,5 +1,7 @@
-# Pacotes guardados dentro da ISO para o instalador colocar o GRUB no disco
-grub-pc
-grub-efi-amd64
+# Pacotes guardados dentro da ISO para o instalador colocar o GRUB no disco.
+# Usamos as versões "-bin": grub-pc e grub-efi-amd64 se bloqueiam entre si
+# e não podem entrar juntos, mas as versões -bin convivem sem problema.
+grub-pc-bin
+grub-efi-amd64-bin
 grub-efi-amd64-signed
 shim-signed
