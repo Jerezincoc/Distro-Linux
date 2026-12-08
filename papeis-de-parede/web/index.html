@@ -137,8 +137,8 @@ const SOL={
     for(const c of this.clouds){c.x=(c.x+c.v*0.016*(S.reduce?0.3:1))%1.3;const cx=(c.x-0.15)*W,cy=c.y*H,w=W*0.17*c.s;
       const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,w);cg.addColorStop(0,rgb(mix(bot,[255,255,255],0.35),0.28*cl));cg.addColorStop(1,rgb(bot,0));
       ctx.save();ctx.translate(cx,cy);ctx.scale(1,0.28);ctx.translate(-cx,-cy);ctx.fillStyle=cg;ctx.fillRect(cx-w,cy-w,w*2,w*2);ctx.restore()}
-    const hb=mix(bot,[40,38,32],0.55+night*0.2),ht=[24,23,20],tc=rgb(mix(hb,ht,0.47));
-    hills(hb,3,ht,k=>{if(k===1){const tx=W*0.8;brandTree(ctx,tx,hillY(3,1,tx)+4,H*0.22,[tc,tc,tc],tc,null)}});
+    const hb=mix(bot,[40,38,32],0.55+night*0.2),ht=[24,23,20];
+    hills(hb,3,ht);
     grain(night>0.5);
   }
 };
@@ -158,7 +158,7 @@ const AURORA={
         o.drawImage(this.sp[L],0,0,1,64,x,base-ht,1,ht)}}
     o.globalAlpha=1;o.globalCompositeOperation='source-over';
     ctx.imageSmoothingEnabled=true;ctx.globalAlpha=1;ctx.drawImage(this.oc,0,0,W,H);
-    const ab=[34,33,29],at=[14,14,13],ac=rgb(mix(ab,at,0.5));hills(ab,2,at,k=>{if(k===0){const tx=W*0.16;brandTree(ctx,tx,hillY(2,0,tx)+4,H*0.2,[ac,ac,ac],ac,null)}});grain(true);
+    hills([34,33,29],2,[14,14,13]);grain(true);
   }
 };
 
@@ -187,11 +187,6 @@ const CONST={
   init(){seed=9;{const[c,g]=mkLayer();burle(g,[237,234,227],0.03,6);this.orn=c}const N=Math.round(clamp(W*H/16000,50,130));this.p=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,vx:R(-1,1)*7,vy:R(-1,1)*7,r:R(0.8,2),ph:Math.random()*6}))},
   frame(t,dt){
     const g=ctx.createRadialGradient(W*0.5,H*0.4,0,W*0.5,H*0.5,Math.max(W,H)*0.7);g.addColorStop(0,'#2d2c28');g.addColorStop(1,'#171715');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.drawImage(this.orn,0,0,W,H);
-    {const cx=W*0.76,cy=H*0.84,h=H*0.62,P0=[[0,-1],[-.25,-.8],[.28,-.8],[.02,-.58],[-.5,-.5],[-.36,-.64],[-.14,-.4],[.5,-.46],[.36,-.6],[.14,-.34],[0,-.4],[0,-.2],[0,0],[-.2,-.44],[.2,-.42]],E=[[0,1],[0,2],[1,3],[2,3],[4,5],[5,1],[4,6],[6,3],[7,8],[8,2],[7,9],[9,3],[3,10],[10,11],[11,12],[10,13],[10,14],[13,6],[14,9]];
-      const gl=ctx.createRadialGradient(cx,cy-h*.7,0,cx,cy-h*.7,h*.6);gl.addColorStop(0,rgb(S.accent,.07));gl.addColorStop(1,rgb(S.accent,0));ctx.fillStyle=gl;ctx.fillRect(0,0,W,H);
-      ctx.lineWidth=1.2;for(const[i,j]of E){ctx.strokeStyle=rgb(S.accent,.3+.12*Math.sin(t*0.0007+i));ctx.beginPath();ctx.moveTo(cx+P0[i][0]*h,cy+P0[i][1]*h);ctx.lineTo(cx+P0[j][0]*h,cy+P0[j][1]*h);ctx.stroke()}
-      P0.forEach((p,i)=>{const px=cx+p[0]*h,py=cy+p[1]*h,near=M.on&&Math.hypot(px-M.x,py-M.y)<120;ctx.fillStyle=rgb(S.accent,near?1:.8);ctx.beginPath();ctx.arc(px,py,(i<10?2.8:2.2)*(near?1.5:1)*(0.9+0.1*Math.sin(t*0.002+i)),0,7);ctx.fill()});
-      ctx.font='500 11px Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(237,234,227,.38)';ctx.fillText('constelação do ipê',cx,cy+24);ctx.textAlign='left'}
     const k=dt/1000,P=this.p,L=150,ML=230;
     for(const p of P){p.x+=p.vx*k;p.y+=p.vy*k;if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y<-20)p.y=H+20;if(p.y>H+20)p.y=-20;
       if(M.on){const dx=M.x-p.x,dy=M.y-p.y,d=Math.hypot(dx,dy);if(d<ML&&d>40){p.x+=dx/d*12*k;p.y+=dy/d*12*k}}}
