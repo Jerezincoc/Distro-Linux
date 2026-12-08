@@ -25,19 +25,21 @@ sudo ./scripts/04-seguranca.sh            # sandbox dos apps + destrave pelo TPM
 ### Instaladores
 | Arquivo | Para quê |
 |---|---|
-| `instalar.sh` | Parte de administrador (passos 01, 02, 03, 06, 07). |
+| `instalar.sh` | Parte de administrador (passos 01, 02, 03, 06, 07, 09). |
 | `instalar-usuario.sh` | Parte do usuário (passos `scripts/usuario/*`). |
 
 ### `scripts/` (administrador, um passo por arquivo)
 | Arquivo | Para quê |
 |---|---|
-| `01-repositorios.sh` | RPM Fusion, Brave, VSCodium, Flathub. |
+| `01-repositorios.sh` | RPM Fusion, Brave, VS Code, Flathub. |
 | `02-pacotes.sh` | Instala as listas de `pacotes/`. Avisa que o CurseForge **não** é instalado (não confirmado). |
 | `03-sistema.sh` | zram, desliga impressão/modem/avahi, Bluetooth só quando espetar o receptor, firewall fechado (zona `public`, sem ssh). |
 | `04-seguranca.sh` | Permissões dos apps Flatpak (começam sem acesso aos seus arquivos) e destrave do disco pelo TPM (com confirmação e chave de recuperação). |
-| `05-discos.sh` | `listar`, `montar` (por etiqueta, com `nofail`) e `formatar` (com confirmação digitada). |
-| `06-atualizacoes.sh` | Timer de atualizações silenciosas com ponto de restauração (snapper) antes das grandes. Nunca reinicia. |
+| `05-discos.sh` | `listar`, `montar` (por UUID, com `nofail`) e `formatar` (com confirmação digitada). |
+| `06-atualizacoes.sh` | Timer de atualizações silenciosas com ponto de restauração (snapper) antes das grandes. Nunca reinicia. Modo Jogo/Standby adia no máximo 3 dias. |
 | `07-ferramentas.sh` | Instala `bin/` em `/usr/local/bin`. |
+| `08-backup.sh` | Backup protegido: roda como administrador num repositório que o seu usuário não apaga (ver `docs/backup.md`). |
+| `09-agentes.sh` | Claude Code e Codex no VS Code com travas: sempre perguntam, sem sudo, sem acesso a backup e certificado; telemetria do VS Code desligada (ver `docs/agentes-ia.md`). |
 | `lib/comum.sh` | Funções comuns (avisos, confirmações, simulação). |
 
 ### `scripts/usuario/` (dentro da sessão KDE, sem sudo)
@@ -46,7 +48,7 @@ sudo ./scripts/04-seguranca.sh            # sandbox dos apps + destrave pelo TPM
 | `10-desktop.sh` | Dock oculto em cada monitor com botão Iniciar, relógio, área de trabalho sem ícones, atalhos, sessão sempre começa fechada, animações suaves. |
 | `20-tema.sh` | Cores IpeClaro/IpeEscuro (paleta do ipê), fontes Inter e JetBrains Mono, destaque amarelo, troca automática pela hora. |
 | `30-terminal.sh` | Zsh com prompt de duas linhas do Kali e perfil do Konsole. |
-| `40-backup.sh` | Configura o backup que pergunta (restic para o HD em `/mnt/backup`). |
+| `40-backup.sh` | Liga a pergunta "backup agora ou depois?" (o backup em si é o passo 08). |
 | `50-avisos.sh` | Avisos de fim de download e de render; atalho do WhatsApp Web (Brave). |
 
 ### `bin/` (comandos do IpeOS)

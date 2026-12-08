@@ -1,0 +1,16 @@
+# IpeOS: limites do Codex (o seu usuário não consegue afrouxar; arquivo do administrador).
+# Sempre pede aprovação para o que sair do combinado; nunca roda sem sandbox.
+allowed_approval_policies = ["untrusted", "on-request"]
+allowed_sandbox_modes = ["read-only", "workspace-write"]
+
+[permissions.filesystem]
+deny_read = [
+  "/mnt/backup",
+  "/etc/ipeos",
+  "~/Certificados",
+  "~/.config/ipeos",
+  "~/.ssh",
+  "~/.gnupg",
+  "/**/*.pfx",
+  "/**/*.p12",
+]

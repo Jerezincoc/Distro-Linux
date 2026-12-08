@@ -46,10 +46,12 @@ são as da `main` **antes** desta correção. "Corrigido" = já mudado neste pul
    `/mnt/backup` é do seu usuário (`05-discos.sh:40`) e a senha do restic fica em
    `~/.config/ipeos/restic-senha` (`40-backup.sh:9`). Um vírus de resgate ou um agente
    mal comportado rodando como você consegue apagar o backup.
+   **Resolvido (D2):** o backup agora roda como administrador (`scripts/08-backup.sh`, `docs/backup.md`).
 
 7. **A regra dos agentes de IA ainda não existe no sistema.** Decisão (ver D3).
    Nada no repositório limita um agente que rode como o seu usuário (no terminal ou como extensão
    do VSCodium, que fica fora do sandbox). Hoje a regra vale só para apps Flatpak (item 1).
+   **Resolvido (D3):** VS Code com travas para Claude Code e Codex (`scripts/09-agentes.sh`, `docs/agentes-ia.md`).
 
 8. **`ipeos-instalar-app` tratava o nome como "curinga".** Corrigido. `bin/ipeos-instalar-app:64`
    usava `grep -qx "$1"`: o nome `.*` passava como "confiável". Agora compara texto puro
@@ -60,7 +62,7 @@ são as da `main` **antes** desta correção. "Corrigido" = já mudado neste pul
 9. `bin/ipeos-atualizar:10-13` (roda como administrador) fazia `cat` de um arquivo seu; um atalho
    (symlink) faria ele imprimir outro arquivo no log. Corrigido: ignora atalho e lê só a 1ª linha.
 10. Modo Jogo ou Standby ligado adia atualizações **para sempre** (`ipeos-atualizar:10-16`).
-    Decisão (D4).
+    **Resolvido (D4):** no máximo 3 dias; depois atualiza mesmo no modo (sem reiniciar).
 11. Papel de parede: buscava a fonte no Google a cada vez que a área de trabalho abria
     (`web/index.html:8-9`, vaza seu IP) e podia ler outros arquivos do PC (`main.qml:93`).
     Corrigido: fonte local (Inter já é instalada) e página sem acesso a arquivos nem internet.
@@ -73,7 +75,7 @@ são as da `main` **antes** desta correção. "Corrigido" = já mudado neste pul
 15. Grupo `wireshark` (`02-pacotes.sh:28-31`) deixa qualquer programa seu capturar a rede sem senha.
     Está ok para o uso que você decidiu; só saiba disso.
 16. RPM Fusion é instalado por endereço (`01-repositorios.sh:13`), que é o método oficial;
-    Brave, VSCodium e Fedora conferem assinatura (`gpgcheck=1`). Aceitável.
+    Brave, VS Code e Fedora conferem assinatura (`gpgcheck=1`). Aceitável.
 17. Pastas do backup não podem ter espaço no nome (`40-backup.sh:21`). Já documentado.
 18. Rodar o passo 4 de novo apaga o ajuste do aviso de render do Blender (`50-avisos.sh:15`).
     Depois de rodar o passo 4, rode `scripts/usuario/50-avisos.sh` de novo.
@@ -96,13 +98,11 @@ são as da `main` **antes** desta correção. "Corrigido" = já mudado neste pul
 - Se o NetworkManager respeita a zona `public` do firewall em todas as conexões.
 - Papel de parede no Plasma, aviso do Blender, Bluetooth sob demanda (já marcados como não testados).
 
-## Decisões para você
+## Decisões (todas respondidas em dez/2026)
 
-- **D1 TPM:** DECIDIDO (dez/2026): só TPM, sem PIN. Fica como está; o risco do item 3 foi aceito.
-- **D2 Backup:** recomendo o backup rodar como administrador num repositório que o seu usuário
-  não consegue apagar, com a mesma pergunta "agora ou depois".
-- **D3 Agentes de IA:** recomendo rodar qualquer agente num usuário separado ou num contêiner
-  (distrobox/Flatpak) só com as pastas liberadas, nunca com `sudo`, e não instalar extensões de IA
-  no VSCodium principal.
-- **D4 Atualizações:** recomendo um limite: adiar no máximo 3 dias, depois atualizar mesmo em modo Jogo
-  (sem reiniciar).
+- **D1 TPM:** só TPM, sem PIN. Fica como está; o risco do item 3 foi aceito.
+- **D2 Backup:** aprovado. Backup como administrador, em repositório que o seu usuário não apaga.
+- **D3 Agentes de IA:** o editor precisa ter agente (Claude Code e Codex). Trocado VSCodium por VS Code,
+  com travas: sempre pede confirmação, sandbox nos comandos, sem sudo, sem acesso a backup, `.pfx`
+  e configurações do IpeOS. Custo de privacidade da troca em `docs/agentes-ia.md`.
+- **D4 Atualizações:** aprovado. Adiar no máximo 3 dias.

@@ -1,4 +1,4 @@
-# Pacotes instalados com o dnf (repositórios do Fedora, RPM Fusion, Brave, VSCodium).
+# Pacotes instalados com o dnf (repositórios do Fedora, RPM Fusion, Brave, VS Code).
 # Uma linha por pacote. Se algum nome não existir na sua versão do Fedora,
 # o script avisa e segue em frente (nada quebra).
 
@@ -7,7 +7,7 @@ git
 python3
 python3-pip
 python3-virtualenv
-codium            # VSCodium (repositório oficial, ver scripts/01-repositorios.sh)
+code              # VS Code (repositório da Microsoft; telemetria desligada no passo 9)
 okular            # leitor de PDF (KDE)
 
 # --- Navegador ---
@@ -60,4 +60,6 @@ qt6-qttools       # qdbus6
 xdg-user-dirs
 systemd-udev
 tpm2-tools
+bubblewrap        # sandbox dos comandos do Claude Code (passo 9)
+socat             # idem
 mokutil           # confere se o Secure Boot está ligado (passo 4)

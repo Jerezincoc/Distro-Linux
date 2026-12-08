@@ -11,7 +11,7 @@
 ## Riscos técnicos (por impacto)
 1. **Notificação bolinha → cartão**: não é nativa. **Decidido tentar**, com pop-up nativo estilizado como fallback (ver [movimento.md](movimento.md)).
 2. **Klassy exige Plasma 6.6+**: conferir qual Fedora estável traz essa versão; se não, esperar ou usar versão anterior do Klassy.
-3. **Apps fora do Qt** (Brave, Steam, VSCodium, Obsidian, OnlyOffice) não seguem totalmente o tema.
+3. **Apps fora do Qt** (Brave, Steam, VS Code, Obsidian, OnlyOffice) não seguem totalmente o tema.
 4. **Carrossel de recentes** não é nativo.
 5. **Licença do Klassy** a confirmar antes de empacotar na ISO.
 6. **Magic Lamp com dock oculto** pode animar do lugar errado.

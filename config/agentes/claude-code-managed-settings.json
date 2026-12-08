@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable",
+    "deny": [
+      "Read(//mnt/backup/**)", "Edit(//mnt/backup/**)",
+      "Read(//etc/ipeos/**)",
+      "Read(~/.config/ipeos/**)", "Edit(~/.config/ipeos/**)",
+      "Read(~/Certificados/**)", "Edit(~/Certificados/**)",
+      "Read(//**/*.pfx)", "Edit(//**/*.pfx)", "Read(//**/*.p12)", "Edit(//**/*.p12)",
+      "Read(~/.ssh/**)", "Read(~/.gnupg/**)",
+      "Bash(sudo *)", "Bash(su *)", "Bash(pkexec *)", "Bash(run0 *)",
+      "Bash(systemd-cryptenroll *)", "Bash(cryptsetup *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyRead": ["/mnt/backup", "/etc/ipeos", "~/Certificados", "~/.config/ipeos", "~/.ssh", "~/.gnupg", "~/**/*.pfx", "~/**/*.p12"],
+      "denyWrite": ["/mnt/backup", "~/Certificados", "~/.config/ipeos"]
+    }
+  }
+}

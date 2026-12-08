@@ -1,22 +1,34 @@
 #!/usr/bin/env bash
 # IpeOS: atualiza o sistema sozinho, sem incomodar e SEM reiniciar.
 # Roda como administrador (pelo timer do systemd).
-#  - Em modo Jogo ou Standby: não faz nada (tenta de novo mais tarde).
+#  - Em modo Jogo ou Standby: não faz nada (tenta de novo mais tarde), por no máximo 3 dias.
 #  - Antes de atualização "grande" (kernel, Plasma, driver de vídeo...): cria ponto de restauração.
 #    Se não for possível criar o ponto, a atualização grande NÃO é feita.
 set -euo pipefail
 
-# 1) Respeita os modos de cada usuário.
+# 1) Respeita os modos de cada usuário, mas por no máximo 3 dias seguidos
+#    (decisão do usuário: depois disso atualiza mesmo em modo Jogo/Standby, sem reiniciar).
+LIMITE_DIAS=3
+MARCA=/var/lib/ipeos/atualizacao-adiada-desde
+modo_ativo=""
 for f in /home/*/.local/state/ipeos/modo; do
   [[ -f "$f" ]] || continue
   # Lê só a 1ª linha, sem seguir atalhos (o arquivo é do usuário; isto roda como administrador).
   [[ -L "$f" ]] && continue
   modo="$(head -n1 "$f" 2>/dev/null || true)"
-  if [[ "$modo" == "jogo" || "$modo" == "standby" ]]; then
-    echo "Modo $modo ativo: atualização adiada."
+  if [[ "$modo" == "jogo" || "$modo" == "standby" ]]; then modo_ativo="$modo"; break; fi
+done
+if [[ -n "$modo_ativo" ]]; then
+  mkdir -p "$(dirname "$MARCA")"
+  [[ -f "$MARCA" ]] || date +%s > "$MARCA"
+  desde="$(head -n1 "$MARCA" 2>/dev/null || echo 0)"
+  [[ "$desde" =~ ^[0-9]+$ ]] || desde=0
+  if (( $(date +%s) - desde < LIMITE_DIAS * 86400 )); then
+    echo "Modo $modo_ativo ativo: atualização adiada (limite: $LIMITE_DIAS dias)."
     exit 0
   fi
-done
+  echo "Atualização adiada há $LIMITE_DIAS dias: atualizando agora mesmo em modo $modo_ativo (sem reiniciar)."
+fi
 
 GRANDES='^(kernel|kernel-core|kernel-modules.*|systemd|systemd-.*|glibc|mesa-.*|plasma-workspace|kwin|kf6-.*|qt6-qtbase|selinux-policy.*|dracut|grub2-.*|NetworkManager|firewalld|btrfs-progs|snapper)$'
 
@@ -42,6 +54,9 @@ if [[ -n "$pendentes" ]]; then
 else
   echo "Sistema já está em dia."
 fi
+
+# Atualizou (ou não havia nada): zera a contagem de adiamento.
+rm -f "$MARCA"
 
 # 2) Aplicativos Flatpak.
 flatpak update -y --noninteractive || true

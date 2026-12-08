@@ -9,7 +9,7 @@ na máquina virtual (veja `testes-vm.md`) antes de instalar no PC de verdade.
 - **Blender em Flatpak e a RX 7600:** confirmar se o render usa a GPU (HIP). Se não usar, trocar para o Blender do Fedora (`dnf install blender`) ou o tarball oficial.
 - **Steam em Flatpak:** `gamemoderun` dentro da sandbox pode precisar de ajuste. Se der problema, a alternativa é o Steam do RPM Fusion (menos isolado).
 - **Pacotes de fonte:** nomes como `lexend-fonts` e `atkinson-hyperlegible-fonts` podem não existir no Fedora. O instalador pula o que não achar e avisa.
-- **Repositórios da Brave e do VSCodium:** endereços conforme a documentação deles; conferir antes de publicar a ISO.
+- **Repositórios da Brave e do VS Code:** endereços conforme a documentação deles; conferir antes de publicar a ISO.
 
 ## Interface
 - **Dock da API de scripts do Plasma 6** (`config/plasma/dock-e-relogio.js`): as propriedades `lengthMode`, `floating` e `hiding` precisam ser testadas. O script apaga os painéis existentes e recria.
