@@ -1,0 +1,34 @@
+{
+  "$comment": "Fonte de verdade dos tokens do IpeOS. Paleta aprovada pelo usuario; entradas em 'proposal' sao sugestoes a decidir.",
+  "color": {
+    "accent": { "default": "#E8B931", "userChangeable": true },
+    "light": {
+      "bg": "#F5F3EE", "surface": "#EAE7E0", "line": "#D8D4CB",
+      "text-2": "#77746C", "text-1": "#292824", "on-accent": "#292824"
+    },
+    "dark": {
+      "bg": "#201F1D", "surface": "#2A2926", "line": "#363430",
+      "text-2": "#A39F95", "text-1": "#EDEAE3", "on-accent": "#201F1D"
+    },
+    "proposal": {
+      "light.text-2": { "value": "#66635B", "reason": "#77746C da 4.21:1 sobre bg, abaixo de 4.5 (WCAG AA)" }
+    },
+    "distribution": { "neutral": 0.80, "support": 0.15, "accent": 0.05 }
+  },
+  "radius": { "xs": 4, "sm": 6, "md": 8, "lg": 12, "xl": 16, "full": 999 },
+  "space": { "1": 4, "2": 8, "3": 12, "4": 16, "5": 24, "6": 32 },
+  "border": { "width": 1 },
+  "shadow": { "blur": 12, "opacity": 0.18, "note": "uma unica sombra curta" },
+  "font": {
+    "ui": "Inter",
+    "mono": "JetBrains Mono",
+    "alternatives": ["Atkinson Hyperlegible", "Lexend", "IBM Plex Sans", "Fira Code"],
+    "scale_pt": { "caption": 9, "base": 10, "body-lg": 11, "section": 13, "window-title": 16, "clock": 28 }
+  },
+  "motion": {
+    "duration_ms": { "window": 200, "dock-grow": 300, "notify-expand": 250, "notify-collapse": 200, "mode-switch": 300 },
+    "easing": "cubic-bezier(0.2, 0, 0, 1)",
+    "reduceMotion": true,
+    "speedUserAdjustable": true
+  }
+}
