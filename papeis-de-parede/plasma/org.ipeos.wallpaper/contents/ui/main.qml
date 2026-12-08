@@ -1,7 +1,7 @@
 // IpeOS: papel de parede animado para o KDE Plasma 6.
 // Carrega a página web (../../web/index.html) dentro de um QtWebEngine e
 // pausa quando: (1) uma janela maximizada/tela cheia cobre este monitor,
-// (2) o modo Jogo ou Standby está ativo (arquivo-bandeira em $XDG_RUNTIME_DIR/ipeos/modo).
+// (2) o modo Jogo ou Standby está ativo (arquivo escrito pelo ipeos-modo em ~/.local/state/ipeos/modo).
 // STATUS: escrito sem poder testar num Plasma real. Ver README.
 import QtQuick
 import Qt.labs.platform 1.1 as Labs
@@ -52,7 +52,7 @@ WallpaperItem {
     }
     Timer {
         interval: 3000; running: true; repeat: true; triggeredOnStart: true
-        onTriggered: sh.connectSource("cat \"$XDG_RUNTIME_DIR/ipeos/modo\" 2>/dev/null || true")
+        onTriggered: sh.connectSource("cat \"${XDG_STATE_HOME:-$HOME/.local/state}/ipeos/modo\" 2>/dev/null || true")
     }
 
     // ---- a página ----
@@ -60,7 +60,9 @@ WallpaperItem {
         id: web
         anchors.fill: parent
         backgroundColor: "#201F1D"
-        settings.localContentCanAccessFileUrls: true
+        // A página é um arquivo só: não precisa ler outros arquivos nem acessar a internet.
+        settings.localContentCanAccessFileUrls: false
+        settings.localContentCanAccessRemoteUrls: false
         settings.showScrollBars: false
         url: "file://" + root.configuration.PastaWeb.replace("%HOME%", Labs.StandardPaths.writableLocation(Labs.StandardPaths.HomeLocation).toString().replace("file://", "")) + "?ui=0"
                 + "&w=" + root.configuration.Papel

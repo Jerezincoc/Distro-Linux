@@ -9,8 +9,11 @@ set -euo pipefail
 # 1) Respeita os modos de cada usuário.
 for f in /home/*/.local/state/ipeos/modo; do
   [[ -f "$f" ]] || continue
-  if grep -qE '^(jogo|standby)$' "$f"; then
-    echo "Modo $(cat "$f") ativo: atualização adiada."
+  # Lê só a 1ª linha, sem seguir atalhos (o arquivo é do usuário; isto roda como administrador).
+  [[ -L "$f" ]] && continue
+  modo="$(head -n1 "$f" 2>/dev/null || true)"
+  if [[ "$modo" == "jogo" || "$modo" == "standby" ]]; then
+    echo "Modo $modo ativo: atualização adiada."
     exit 0
   fi
 done
