@@ -9,6 +9,9 @@ Como transformar o briefing visual (v0.3) em algo que o KDE Plasma realmente apl
 | [componentes-plasma.md](componentes-plasma.md) | Cada peça do Plasma a personalizar: prioridade, como entregar, o que é verificado |
 | [movimento.md](movimento.md) | Regras de animação e o que o KDE permite |
 | [ornamento.md](ornamento.md) | Onde entra o desenho de jardim (Burle Marx) |
+| [presets.md](presets.md) | Preset do conceito escolhido (Ipê Mineral) |
+| [logo-aplicacao.md](logo-aplicacao.md) | Onde cada opção de logo entra |
+| [../brand/README.md](../brand/README.md) | As duas opções de logo (SVG), ajustes e direitos autorais |
 | [estrutura-repositorio.md](estrutura-repositorio.md) | Pastas e fluxo de build |
 | [pendencias.md](pendencias.md) | O que o usuário ainda precisa decidir e riscos |
 
