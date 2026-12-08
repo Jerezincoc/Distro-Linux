@@ -26,7 +26,7 @@ Uma combinação possível, **se o usuário quiser**: árvore A nos tamanhos gra
 - **Amarelo:** o ícone original usa #ECB01C (mais alaranjado) e a árvore usa #D28A02 e #FBBE02. Todos foram trocados pelo **#E8B931 da paleta** (o #ECB01C está a 1,06:1 dele: visualmente quase igual, só mais saturado). O tom escuro dos blocos internos virou #B98A12 (claro) e #C99A1E (escuro), derivados do destaque.
 - **Fundo claro:** o amarelo sobre #F5F3EE tem contraste de 1,66:1, então o **"OS" amarelo não funciona em fundo claro**. Na versão `claro`, "OS" usa #8A6700 (4,7:1) e o amarelo fica só nas formas da árvore, que são grandes. No escuro, "OS" fica #E8B931 (9:1).
 - Sem brilho, sem degradê, sem sombra, em linha com os princípios do design.
-- A fonte do nome é Inter Medium (a mesma da interface). O destaque trocável do usuário **não muda o logo**: o logo mantém o ipê amarelo.
+- **Nome:** "Ip" e "ê" em Inter Medium; o circunflexo (^) do "ê" e o "OS" na cor de destaque, com o **"OS" em Inter Light (fino)**, como pedido pelo usuário. No fundo claro, o ^ e o "OS" usam #8A6700 por causa do contraste. Ajuste fino do ^ em `CAR_DY` e do peso em `FONT_FINA` no script. O destaque trocável do usuário **não muda o logo**: o logo mantém o ipê amarelo.
 
 ## Escolha
 Em 07/12/2026 o usuário escolheu a **opção B**. Marca oficial = `svg/opcao-b-icone-*.svg` e `svg/opcao-b-logo-horizontal-*.svg`. Ponto aberto: a versão atual é um redesenho meu, traçado sobre a imagem que ele enviou em 07/12 (copa de três blocos e tronco com dois galhos, no fundo escuro); o usuário pode pedir ajustes de forma (proporção dos blocos, tronco).
