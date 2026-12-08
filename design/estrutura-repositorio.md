@@ -18,8 +18,9 @@ distro-linux/
 │   └── plymouth/           tema de boot
 ├── fonts/                  só LEIAME e lista de pacotes (fontes vêm do Fedora)
 ├── wallpapers/             papéis e ornamento (SVG, licença livre)
-├── assets/                 logo e marca (quando decidido)
-├── tools/                  (futuro) gerador de tokens -> arquivos do KDE
+├── brand/                  logos: original/ (raster de referência) e svg/ (opções A e B)
+├── assets/                 outros assets (quando houver)
+├── tools/                  gerar_logos.py; (futuro) gerador de tokens -> arquivos do KDE
 ├── packaging/              (futuro) specs RPM e kickstart da ISO
 └── docs/                   (futuro) guia do usuário em português
 ```
