@@ -26,6 +26,7 @@ são as da `main` **antes** desta correção. "Corrigido" = já mudado neste pul
 3. **TPM sem PIN protege o disco roubado, não o PC inteiro levado.** Decisão (ver D1).
    `scripts/04-seguranca.sh:51` usa só PCR 7. No Fedora o initramfs não é assinado, e há ataques
    públicos (com acesso físico e tempo) que fazem o TPM liberar a chave num boot adulterado.
+   Você decidiu manter só TPM (risco aceito).
 
 ## Gravidade MÉDIA
 
@@ -97,7 +98,7 @@ são as da `main` **antes** desta correção. "Corrigido" = já mudado neste pul
 
 ## Decisões para você
 
-- **D1 TPM:** só TPM (como está) ou TPM + PIN curto no boot. Recomendo o PIN.
+- **D1 TPM:** DECIDIDO (dez/2026): só TPM, sem PIN. Fica como está; o risco do item 3 foi aceito.
 - **D2 Backup:** recomendo o backup rodar como administrador num repositório que o seu usuário
   não consegue apagar, com a mesma pergunta "agora ou depois".
 - **D3 Agentes de IA:** recomendo rodar qualquer agente num usuário separado ou num contêiner
