@@ -10,23 +10,32 @@
 set -euo pipefail
 LISTA="${IPEOS_CONFIAVEIS:-/usr/local/share/ipeos/confiaveis.txt}"
 [[ -f "$LISTA" ]] || LISTA="$(dirname "$(readlink -f "$0")")/../pacotes/confiaveis.txt"
-confiavel() { sed -e 's/#.*//' -e 's/[[:space:]]*$//' "$LISTA" | grep -qx "$1"; }
+# -F = compara o nome como texto puro (sem "curingas"), -x = a linha inteira.
+confiavel() { sed -e 's/#.*//' -e 's/[[:space:]]*$//' "$LISTA" | grep -qxF -- "$1"; }
+# Mesmo bloqueio do scripts/04-seguranca.sh: tira os acessos amplos que o app pede sozinho.
+NEGAR_AMPLO=(--nofilesystem=host --nofilesystem=host-os --nofilesystem=host-etc
+             --nofilesystem=home --nofilesystem=/mnt --nofilesystem=/media --nofilesystem=/run/media
+             --no-talk-name=org.freedesktop.Flatpak)
 
 case "${1:-}" in
   --flatpak)
     id="${2:?Falta o ID do Flatpak}"
+    [[ "$id" =~ ^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$ ]] || { echo "ID inválido: $id (ex.: org.exemplo.App)" >&2; exit 1; }
     flatpak install -y --noninteractive flathub "$id"
-    flatpak override --user --reset "$id"      # começa sem acesso a nada além do próprio app
-    echo "Instalado no sandbox: $id (sem acesso aos seus arquivos). Libere pastas com: $0 --liberar $id /pasta" ;;
+    flatpak override --user --reset "$id"
+    flatpak override --user "${NEGAR_AMPLO[@]}" "$id"   # sem acesso a disco inteiro, pasta pessoal, outros discos
+    echo "Instalado no sandbox: $id (sem acesso às suas pastas). Libere pastas com: $0 --liberar $id /pasta"
+    echo "Outras permissões que o app pediu (rede, câmera, etc.):"
+    flatpak info --show-permissions "$id" || true ;;
   --liberar)
     id="${2:?Falta o ID}"; pasta="${3:?Falta a pasta}"
     flatpak override --user --filesystem="$pasta" "$id"
     echo "$id agora acessa $pasta" ;;
   ""|-h|--help) sed -n '2,12p' "$0" ;;
   *)
-    if confiavel "$1"; then
+    if [[ "$1" != -* ]] && confiavel "$1"; then
       echo "'$1' é confiável: instalando no sistema."
-      sudo dnf install -y "$1"
+      sudo dnf install -y -- "$1"
     else
       echo "'$1' NÃO está na lista de confiáveis (pacotes/confiaveis.txt)." >&2
       echo "Para ficar no sandbox, procure o Flatpak e use: $0 --flatpak ID" >&2

@@ -62,3 +62,4 @@ qt6-qttools       # qdbus6
 xdg-user-dirs
 systemd-udev
 tpm2-tools
+mokutil           # confere se o Secure Boot está ligado (passo 4)

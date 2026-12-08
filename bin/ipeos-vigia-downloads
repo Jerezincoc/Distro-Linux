@@ -29,5 +29,7 @@ inotifywait -m -q -e moved_to --format '%f' "$PASTA" | while read -r nome; do
   case "$nome" in
     *.crdownload|*.part|*.tmp|.*) continue ;;
   esac
+  # O nome do arquivo vem do site: escapa < > & para não virar formatação/link no aviso.
+  nome="${nome//&/&amp;}"; nome="${nome//</&lt;}"; nome="${nome//>/&gt;}"
   notify-send "${AV[@]}" -h string:x-ipeos-tipo:download -i folder-download "Download concluído" "$nome"
 done
