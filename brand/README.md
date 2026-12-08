@@ -1,6 +1,6 @@
 # Marca IpeOS (nome de trabalho): duas opções de logo
 
-**A decisão é do jeremias.** Aqui estão as duas opções redesenhadas em SVG, sem escolher por ele.
+**Escolhido pelo jeremias: opção B (ícone minimalista da copa).** A opção A (árvore completa) fica guardada como alternativa. Aqui estão as duas opções redesenhadas em SVG.
 
 ## Originais (raster, gerados em outra IA)
 Em [`original/`](original/). Servem só de referência: são imagens (WebP) e perdem qualidade em tamanho pequeno. O logo completo ainda tem brilho e ruído nas bordas e fundo transparente com letras brancas.
@@ -27,6 +27,9 @@ Uma combinação possível, **se o usuário quiser**: árvore A nos tamanhos gra
 - **Fundo claro:** o amarelo sobre #F5F3EE tem contraste de 1,66:1, então o **"OS" amarelo não funciona em fundo claro**. Na versão `claro`, "OS" usa #8A6700 (4,7:1) e o amarelo fica só nas formas da árvore, que são grandes. No escuro, "OS" fica #E8B931 (9:1).
 - Sem brilho, sem degradê, sem sombra, em linha com os princípios do design.
 - A fonte do nome é Inter Medium (a mesma da interface). O destaque trocável do usuário **não muda o logo**: o logo mantém o ipê amarelo.
+
+## Escolha
+Em 07/12/2026 o usuário escolheu a **opção B**. Marca oficial = `svg/opcao-b-icone-*.svg` e `svg/opcao-b-logo-horizontal-*.svg`. Ponto aberto: a versão atual é uma redesenho meu, simplificado, do original raster; o usuário pode pedir ajustes de forma (proporção dos blocos, tronco).
 
 ## Direitos autorais e marca (decidir antes de lançar)
 - Os dois logos originais foram **gerados por IA**. Em muitos países, e segundo o entendimento atual do escritório de direitos autorais dos EUA, obras feitas só por IA **podem não ter proteção de direitos autorais**, ou seja, qualquer pessoa poderia copiar. No Brasil a questão não está pacificada. As versões SVG daqui foram redesenhadas a partir deles, então herdam a dúvida.

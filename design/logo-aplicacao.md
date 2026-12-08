@@ -1,6 +1,6 @@
 # Onde o logo entra
 
-Duas opções ([brand/README.md](../brand/README.md)), usadas assim se o usuário escolher cada uma. Regra geral: o logo é **pequeno e discreto**, nunca gigante, e o amarelo fica nele, não em volta.
+**Escolhida: opção B (ícone).** A coluna A fica só como referência da alternativa descartada ([brand/README.md](../brand/README.md)). Regra geral: o logo é **pequeno e discreto**, nunca gigante, e o amarelo fica nele, não em volta.
 
 | Lugar | Opção A (árvore completa) | Opção B (ícone) | Notas |
 |---|---|---|---|
