@@ -1,0 +1,11 @@
+[Unit]
+Description=IpeOS: confere atualizações todo dia
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=6h
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

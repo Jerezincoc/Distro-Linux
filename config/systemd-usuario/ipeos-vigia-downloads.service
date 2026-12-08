@@ -1,0 +1,12 @@
+[Unit]
+Description=IpeOS: avisa quando um download termina
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/local/bin/ipeos-vigia-downloads
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# IpeOS: "fechar tudo" (Meta+Shift+Q).
+# Pergunta antes. Cada programa ainda pergunta se há arquivo não salvo.
+set -euo pipefail
+QDBUS="$(command -v qdbus6 || command -v qdbus-qt6 || true)"
+[[ -n "$QDBUS" ]] || { echo "qdbus6 não encontrado (pacote qt6-qttools)." >&2; exit 1; }
+JS="/usr/local/share/ipeos/fechar-tudo.kwin.js"
+[[ -f "$JS" ]] || JS="$(dirname "$(readlink -f "$0")")/../config/kwin/fechar-tudo.js"
+
+kdialog --title "IpeOS" --warningyesno \
+  "Fechar todos os programas abertos?\n\nSe algum tiver arquivo não salvo, ele vai perguntar antes de fechar." \
+  --yes-label "Fechar tudo" --no-label "Cancelar" || exit 0
+
+"$QDBUS" org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript ipeos-fechar-tudo >/dev/null 2>&1 || true
+id="$("$QDBUS" org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$JS" ipeos-fechar-tudo)"
+"$QDBUS" org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script.run
+sleep 1
+"$QDBUS" org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript ipeos-fechar-tudo >/dev/null 2>&1 || true

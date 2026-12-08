@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# IpeOS: troca entre os modos  normal | jogo | estudo | standby
+#   Meta+1 = jogo, Meta+2 = estudo, Meta+3 = standby (veja config/applications).
+#   Chamar o mesmo modo de novo volta ao normal.
+#
+#   jogo    : silencia avisos, liga desempenho máximo, pausa o papel de parede animado
+#   estudo  : silencia avisos (sem distração)
+#   standby : apaga as telas e impede o PC de dormir enquanto render/download rodam
+set -euo pipefail
+
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/ipeos"
+ARQ="$ESTADO/modo"
+mkdir -p "$ESTADO"
+atual="$(cat "$ARQ" 2>/dev/null || echo normal)"
+novo="${1:-}"
+[[ "$novo" =~ ^(normal|jogo|estudo|standby)$ ]] || { echo "Uso: ipeos-modo normal|jogo|estudo|standby"; exit 1; }
+[[ "$novo" == "$atual" && "$novo" != "normal" ]] && novo="normal"   # apertar de novo = sair do modo
+
+av() { command -v notify-send >/dev/null && notify-send -a IpeOS -i "$2" "IpeOS" "$1" || true; }
+parar() { systemctl --user stop "$1.service" 2>/dev/null || true; }
+iniciar() { systemd-run --user --collect --quiet --unit="$1" -- "${@:2}"; }
+
+# --- 1) Desfaz o que o modo anterior ligou ---
+parar ipeos-silenciar
+parar ipeos-standby
+powerprofilesctl set balanced 2>/dev/null || true
+# O papel de parede animado (feito depois) é um processo chamado "ipeos-papel".
+# SIGCONT = continua. Se o programa ainda não existe, não acontece nada.
+pkill -CONT -f ipeos-papel 2>/dev/null || true
+rm -f "${XDG_RUNTIME_DIR:-/tmp}/ipeos-papel-pausado"
+
+# --- 2) Liga o novo modo ---
+case "$novo" in
+  jogo)
+    iniciar ipeos-silenciar /usr/local/bin/ipeos-silenciar "Modo Jogo"
+    powerprofilesctl set performance 2>/dev/null || true
+    pkill -STOP -f ipeos-papel 2>/dev/null || true                 # pausa o papel animado
+    touch "${XDG_RUNTIME_DIR:-/tmp}/ipeos-papel-pausado"
+    msg="Modo Jogo ligado. Dica: no Steam use  gamemoderun %command%  nas opções de inicialização."
+    ;;
+  estudo)
+    iniciar ipeos-silenciar /usr/local/bin/ipeos-silenciar "Modo Estudo"
+    msg="Modo Estudo ligado. Avisos silenciados."
+    ;;
+  standby)
+    pkill -STOP -f ipeos-papel 2>/dev/null || true
+    iniciar ipeos-standby /usr/local/bin/ipeos-standby-guardiao
+    msg="Standby: telas apagando. O PC continua acordado enquanto houver render/download."
+    ;;
+  normal) msg="Modo normal." ;;
+esac
+echo "$novo" > "$ARQ"
+av "$msg" preferences-system
+
+# --- 3) Standby apaga as telas depois da mensagem ---
+if [[ "$novo" == "standby" ]]; then
+  sleep 2
+  kscreen-doctor --dpms off 2>/dev/null || echo "Não consegui apagar as telas (kscreen-doctor)." >&2
+fi

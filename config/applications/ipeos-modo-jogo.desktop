@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Modo Jogo
+Comment=Modo Jogo
+Exec=ipeos-modo jogo
+Icon=input-gamepad
+Categories=Utility;
+Terminal=false
+X-KDE-Shortcuts=Meta+1

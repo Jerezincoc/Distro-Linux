@@ -1,0 +1,3 @@
+# Liga o Bluetooth só quando um adaptador Bluetooth (USB, classe E0/01/01) aparece.
+# O serviço bluetooth.service fica DESLIGADO no boot (ver scripts/03-sistema.sh).
+SUBSYSTEM=="bluetooth", ACTION=="add", TAG+="systemd", ENV{SYSTEMD_WANTS}+="bluetooth.service"

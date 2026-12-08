@@ -1,0 +1,10 @@
+[Unit]
+Description=IpeOS: atualizações automáticas (sem reiniciar)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ipeos-atualizar
+Nice=19
+IOSchedulingClass=idle

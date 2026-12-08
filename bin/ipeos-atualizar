@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# IpeOS: atualiza o sistema sozinho, sem incomodar e SEM reiniciar.
+# Roda como administrador (pelo timer do systemd).
+#  - Em modo Jogo ou Standby: não faz nada (tenta de novo mais tarde).
+#  - Antes de atualização "grande" (kernel, Plasma, driver de vídeo...): cria ponto de restauração.
+#    Se não for possível criar o ponto, a atualização grande NÃO é feita.
+set -euo pipefail
+
+# 1) Respeita os modos de cada usuário.
+for f in /home/*/.local/state/ipeos/modo; do
+  [[ -f "$f" ]] || continue
+  if grep -qE '^(jogo|standby)$' "$f"; then
+    echo "Modo $(cat "$f") ativo: atualização adiada."
+    exit 0
+  fi
+done
+
+GRANDES='^(kernel|kernel-core|kernel-modules.*|systemd|systemd-.*|glibc|mesa-.*|plasma-workspace|kwin|kf6-.*|qt6-qtbase|selinux-policy.*|dracut|grub2-.*|NetworkManager|firewalld|btrfs-progs|snapper)$'
+
+pendentes="$(dnf5 repoquery --upgrades --refresh --qf '%{name}\n' 2>/dev/null | sort -u || true)"
+
+if [[ -n "$pendentes" ]]; then
+  grandes="$(grep -E "$GRANDES" <<<"$pendentes" || true)"
+  pode_atualizar=1
+  if [[ -n "$grandes" ]]; then
+    echo "Atualização grande detectada:"; echo "$grandes" | head -20
+    if command -v snapper >/dev/null && snapper list-configs 2>/dev/null | grep -q '^root'; then
+      pre="$(snapper -c root create -t pre -p -c number -d 'IpeOS: antes de atualização grande')"
+      echo "Ponto de restauração criado (nº $pre)."
+    else
+      echo "Sem ponto de restauração disponível: atualização grande adiada."
+      pode_atualizar=0
+    fi
+  fi
+  if [[ "$pode_atualizar" == "1" ]]; then
+    dnf5 upgrade -y --refresh
+    [[ -n "${pre:-}" ]] && snapper -c root create -t post --pre-number "$pre" -c number -d 'IpeOS: depois da atualização' || true
+  fi
+else
+  echo "Sistema já está em dia."
+fi
+
+# 2) Aplicativos Flatpak.
+flatpak update -y --noninteractive || true
+
+# 3) Reiniciar? NUNCA sozinho. Só deixa um aviso para a pessoa ver quando quiser.
+if dnf5 needs-restarting -r >/dev/null 2>&1; then
+  rm -f /run/ipeos-reiniciar-recomendado
+else
+  touch /run/ipeos-reiniciar-recomendado
+fi

@@ -1,0 +1,62 @@
+# Pacotes instalados com o dnf (repositórios do Fedora, RPM Fusion, Brave, VSCodium).
+# Uma linha por pacote. Se algum nome não existir na sua versão do Fedora,
+# o script avisa e segue em frente (nada quebra).
+
+# --- Programar e trabalhar ---
+git
+python3
+python3-pip
+python3-virtualenv
+codium            # VSCodium (repositório oficial, ver scripts/01-repositorios.sh)
+okular            # leitor de PDF (KDE)
+
+# --- Navegador ---
+brave-browser     # repositório oficial da Brave (também serve o WhatsApp Web)
+
+# --- Jogos (o Steam em si é Flatpak, ver pacotes/flatpak.txt) ---
+gamemode          # dá mais desempenho enquanto joga (modo Jogo)
+mangohud          # contador de FPS opcional (desligado por padrão)
+
+# --- Rede e segurança (SÓ em sistemas seus ou com autorização) ---
+nmap
+wireshark
+tcpdump
+traceroute
+mtr
+bind-utils        # dig, nslookup
+whois
+nmap-ncat
+
+# --- Terminal com visual do Kali ---
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+util-linux-user   # comando chsh
+fastfetch
+
+# --- Fontes (padrão Inter + JetBrains Mono; o resto é opcional e escolhível) ---
+rsms-inter-fonts
+jetbrains-mono-fonts
+atkinson-hyperlegible-fonts
+ibm-plex-sans-fonts
+fira-code-fonts
+google-noto-emoji-fonts
+# Lexend: o nome do pacote no Fedora NÃO foi confirmado.
+lexend-fonts
+
+# --- Peças que os scripts do IpeOS usam ---
+kdialog           # janelinhas de pergunta (backup, fechar tudo)
+libnotify         # notify-send (avisos)
+inotify-tools     # perceber arquivos novos/salvos
+restic            # backup incremental
+snapper           # ponto de restauração (precisa de btrfs)
+python3-gobject   # usado pelo silenciador de avisos
+flatpak
+firewalld
+dnf5-plugin-automatic  # atualizações automáticas
+kscreen           # kscreen-doctor (apagar telas no Standby)
+power-profiles-daemon
+qt6-qttools       # qdbus6
+xdg-user-dirs
+systemd-udev
+tpm2-tools
