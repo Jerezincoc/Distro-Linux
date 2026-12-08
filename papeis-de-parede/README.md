@@ -1,8 +1,8 @@
 # Papéis de parede animados do IpeOS
 
-Seis papéis animados e interativos, feitos em canvas 2D (sem bibliotecas externas, sem imagens): **Sol do dia** (segue a hora real), **Areia**, **Aurora**, **Água**, **Constelações** e **Estações** (hemisfério sul, pela data).
+Cinco papéis animados e interativos, feitos em canvas 2D (sem bibliotecas externas, sem imagens): **Sol do dia** (segue a hora real), **Aurora** (sozinha, sem mouse), **Água**, **Constelações** e **Estações** (ipê em cada estação, hemisfério sul, pela data).
 
-- `web/index.html`: um único arquivo. Abra no navegador para ver o protótipo com painel. Com `?ui=0&w=sol&accent=E8B931` roda limpo, sem painel. Parâmetros: `w` (sol, areia, aurora, agua, const, estacoes), `accent` (hex), `hour` (0–24), `season` (auto, verao, outono, inverno, primavera), `reduce=1`.
+- `web/index.html`: um único arquivo. Abra no navegador para ver o protótipo com painel. Com `?ui=0&w=sol&accent=E8B931` roda limpo, sem painel. Parâmetros: `w` (sol, aurora, agua, const, estacoes), `accent` (hex), `hour` (0–24), `season` (auto, verao, outono, inverno, primavera), `reduce=1`.
 - `plasma/org.ipeos.wallpaper/`: plugin de papel de parede do KDE Plasma 6 que mostra essa página dentro de um QtWebEngine.
 - `instalar.sh`: instala só para o seu usuário (sem sudo).
 

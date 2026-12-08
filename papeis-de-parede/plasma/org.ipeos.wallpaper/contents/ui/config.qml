@@ -15,7 +15,7 @@ Kirigami.FormLayout {
         textRole: "text"; valueRole: "value"
         onActivated: page.cfg_Papel = currentValue
         model: [
-            { text: "Sol do dia", value: "sol" }, { text: "Areia", value: "areia" },
+            { text: "Sol do dia", value: "sol" },
             { text: "Aurora", value: "aurora" }, { text: "Água", value: "agua" },
             { text: "Constelações", value: "const" }, { text: "Estações", value: "estacoes" }
         ]
