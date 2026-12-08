@@ -20,14 +20,25 @@ PAL = {  # tokens/ipeos.tokens.json
 def rect(x, y, w, h, r, fill):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>'
 
+# Opcao B (escolhida): copa de tres blocos + tronco com dois galhos. Coordenadas da arte
+# aprovada (937x613), reduzidas por transform para um quadrado 120x120.
+B_COPA = [
+    "M330,250 L330,190 C330,130 375,90 440,90 L525,91 C560,92 590,100 610,118 C630,136 638,165 637,205 "
+    "L636,225 Q636,246 614,247 L572,248 C540,250 520,270 507,296 C500,312 495,323 475,323 L372,323 "
+    "C350,323 340,312 334,300 Z",
+    "M290,240 L335,240 L335,300 L350,312 C370,325 378,345 372,365 C366,395 340,415 310,415 L265,415 "
+    "C225,415 195,375 195,330 C195,280 235,240 290,240 Z",
+    "M570,262 L690,258 C725,258 745,290 745,330 C745,375 715,410 675,411 L560,413 "
+    "C530,413 508,395 507,372 C506,320 530,268 570,262 Z",
+]
+B_TRONCO = ("M398,550 C410,505 416,475 410,455 C402,432 382,412 350,392 L366,352 C385,372 405,392 417,405 "
+            "C424,380 428,350 430,320 L459,320 C459,350 458,385 455,405 C470,392 490,372 512,358 L530,385 "
+            "C497,418 477,450 473,482 C470,512 478,535 487,550 Z")
+
 def icone_b(c):
-    """Opcao B: tres blocos arredondados (copa) e tronco minimo. viewBox 0 0 120 120"""
-    return "\n".join([
-        rect(30, 10, 54, 42, 16, c["accent"]),
-        rect(6, 36, 40, 30, 15, c["accent"]),
-        rect(66, 46, 48, 30, 15, c["accent"]),
-        f'<path d="M54 70 H70 C69 84 71 96 76 108 H48 C53 96 55 84 54 70 Z" fill="{c["ink"]}"/>',
-    ])
+    """Opcao B: copa de tres blocos arredondados e tronco com dois galhos. viewBox 0 0 120 120"""
+    copa = "\n".join(f'<path d="{d}" fill="{c["accent"]}"/>' for d in B_COPA)
+    return (f'<g transform="translate(-34 -4) scale(0.2)">\n<path d="{B_TRONCO}" fill="{c["ink"]}"/>\n{copa}\n</g>')
 
 def arvore_a(c):
     """Opcao A: copa com blocos de dois tons, galhos finos e linha de chao."""
