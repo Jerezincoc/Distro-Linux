@@ -61,10 +61,17 @@ sudo ./scripts/04-seguranca.sh            # sandbox dos apps + destrave pelo TPM
 | `ipeos-aviso` | `ipeos-aviso "Render" -- comando`: avisa quando o comando acaba. |
 | `ipeos-vigia-downloads` | Avisa fim de download e de render do Blender. |
 | `ipeos-backup-vigia` | Pergunta "backup agora ou depois" em pedaços pequenos e incrementais. |
+| `ipeos-instalar-app` | Instala programa novo: confiável vai ao sistema, desconhecido vai ao sandbox. |
 | `ipeos-atualizar` | Atualizações automáticas (usado pelo timer). Não roda em modo Jogo/Standby. |
 
 ### `config/` e `pacotes/`
 `pacotes/dnf.txt` e `pacotes/flatpak.txt` são as listas de programas. `config/` tem os arquivos copiados para o sistema: ajustes de memória e Bluetooth (`sistema/`), serviços do systemd (`systemd-sistema/`, `systemd-usuario/`), atalhos de modo e WhatsApp (`applications/`), scripts do KWin e do Plasma (`kwin/`, `plasma/`), terminal (`terminal/`) e o aviso de render do Blender (`blender/`).
+
+## Regras decididas
+- **Pontos de restauração:** Btrfs + Snapper (o instalador do Fedora KDE já usa Btrfs). Atualizações grandes só rodam com ponto de restauração.
+- **Sandbox:** o que é confiável (lista `pacotes/confiaveis.txt`: seus apps de trabalho e ferramentas) roda no sistema, fora do sandbox. Programas **novos ou desconhecidos** entram no sandbox (Flatpak, sem acesso aos seus arquivos), senão cada app novo travaria ou exigiria liberação manual. Use `ipeos-instalar-app`. Interpretação minha da sua frase "o que for confiável fora do sandbox, e o sandbox é para novos pacotes": se quiser outra lista de confiáveis, edite o arquivo.
+- **TPM:** a chave de recuperação fica mantida.
+- **FGTS/certificado:** decisão adiada.
 
 ## Discos (do plano mestre)
 NVMe 1 TB = sistema. Etiquetas esperadas: `IPEOS-JOGOS` (SATA 512 GB, `/mnt/jogos`), `IPEOS-BLENDER` (SATA 480 GB, `/mnt/blender`), `IPEOS-BACKUP` (HD 500 GB, `/mnt/backup`).

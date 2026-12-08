@@ -7,4 +7,5 @@ for f in "$IPEOS_RAIZ"/bin/*; do
   instalar_arquivo "$f" "/usr/local/bin/$(basename "$f")" 755
 done
 instalar_arquivo "$IPEOS_RAIZ/config/kwin/fechar-tudo.js" /usr/local/share/ipeos/fechar-tudo.kwin.js 644
+instalar_arquivo "$IPEOS_RAIZ/pacotes/confiaveis.txt" /usr/local/share/ipeos/confiaveis.txt 644
 log "Ferramentas instaladas em /usr/local/bin (ipeos-modo, ipeos-tema, ipeos-aviso...)."
