@@ -1,6 +1,7 @@
 # IpeOS (nome de trabalho)
 
 Configuração reproduzível do IpeOS: Fedora KDE Plasma (Wayland) para dia a dia, Blender, jogos, estudo e programação.
+A documentação de design fica em [`design/`](design/README.md): nenhum tema final foi implementado ainda; logo, nome final e conceito (Mineral, Névoa ou Grafite) aguardam decisão do jeremias.
 Tudo aqui foi escrito seguindo `IpeOS-decisoes.md` e o plano mestre do projeto.
 
 > ⚠️ **Nada foi testado em um Fedora de verdade ainda.** O que foi verificado: sintaxe, `shellcheck`, simulação dos instaladores e geração das cores. O resto está listado em [`docs/pendencias.md`](docs/pendencias.md) e deve ser testado na VM ([`docs/testes-vm.md`](docs/testes-vm.md)) antes de usar no PC.
