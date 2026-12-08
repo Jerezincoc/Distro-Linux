@@ -13,3 +13,6 @@ A página para por completo (zero quadros) quando: a aba/janela fica oculta; o p
 - A página web foi testada (6 papéis, cores, pausa, sem erros de console).
 - O plugin QML **ainda não foi testado num Plasma real** (o ambiente de desenvolvimento não tem KDE). Pontos a conferir na primeira execução: o filtro de janelas por monitor (`TasksModel`), se o desktop repassa o mouse ao papel de parede (Plasma só entrega hover quando a área de trabalho está visível), e o consumo de GPU no 5700X/RX 7600.
 - Todo o código é original deste repositório; nenhuma imagem, fonte ou biblioteca de terceiros embutida (o painel do protótipo carrega a fonte Inter, licença OFL, do Google Fonts apenas na página de demonstração).
+
+## Identidade (Ipê Mineral)
+Os papéis usam o símbolo do ipê do briefing (copa de três blocos arredondados e tronco que se abre), desenhado em código na função `brandTree`. Ele aparece como silhueta no sol do dia e na aurora, como árvore colorida nas estações, como constelação nas constelações, e como marca pequena (símbolo + "IpêOS") no canto inferior direito. Use `?marca=0` para esconder a marca. O ornamento do jardim (manchas orgânicas com curvas de nível, tom sobre tom) fica no fundo da aurora e das constelações. Quando o design entregar o SVG limpo em `brand/`, basta trocar `brandTree` por esse desenho.
