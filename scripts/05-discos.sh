@@ -27,12 +27,23 @@ montar() {
       continue
     fi
     rodar mkdir -p "$pt"
+    # Liga pelo UUID (identidade única do disco), não pela etiqueta: um pendrive com a
+    # mesma etiqueta não pode "se passar" pelo disco de backup.
     # "nofail" = o PC liga mesmo se esse disco estiver ausente. "noatime" = menos gravações.
-    linha="LABEL=$rot  $pt  ext4  defaults,noatime,nofail,x-systemd.device-timeout=5s  0 2"
-    if ! grep -q "LABEL=$rot" /etc/fstab; then
+    # "nosuid,nodev" = arquivos desse disco não ganham poderes de administrador.
+    if ! grep -qE "^[^#]*[[:space:]]${pt}[[:space:]]" /etc/fstab; then
+      mapfile -t uuids < <(lsblk -rno UUID,LABEL | awk -v r="$rot" '$2==r && $1!="" {print $1}')
+      if ((${#uuids[@]} > 1)); then
+        aviso "Mais de um disco com a etiqueta $rot. Não vou adivinhar qual é: deixe só um ligado e rode de novo."
+        continue
+      fi
+      uuid="${uuids[0]:-UUID-DO-DISCO}"
+      linha="UUID=$uuid  $pt  ext4  defaults,noatime,nosuid,nodev,nofail,x-systemd.device-timeout=5s  0 2  # $rot"
       log "Adicionando $rot em /etc/fstab"
       if [[ "$IPEOS_SIMULAR" == "1" ]]; then echo "[simulação] fstab += $linha"
       else cp -n /etc/fstab /etc/fstab.ipeos-original; echo "$linha" >> /etc/fstab; fi
+    elif grep -qE "^[^#]*LABEL=${rot}[[:space:]]" /etc/fstab; then
+      aviso "$pt está no /etc/fstab pela etiqueta (LABEL=$rot). Mais seguro trocar por UUID=... (veja: lsblk -o NAME,UUID,LABEL)."
     fi
     rodar systemctl daemon-reload
     mountpoint -q "$pt" || rodar mount "$pt" || aviso "Não consegui montar $pt"
@@ -47,10 +58,21 @@ formatar() {
   [[ -n "$dev" && -n "$rot" ]] || { erro "Uso: $0 formatar /dev/sdX IPEOS-JOGOS|IPEOS-BLENDER|IPEOS-BACKUP"; exit 1; }
   [[ -n "${PONTO[$rot]:-}" ]] || { erro "Etiqueta inválida: $rot"; exit 1; }
   [[ -b "$dev" ]] || { erro "$dev não é um disco."; exit 1; }
+  dev="$(readlink -f "$dev")"   # /dev/disk/by-id/... vira /dev/sdX
 
-  # Nunca mexe no disco onde o sistema está rodando.
-  local raiz; raiz="$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" 2>/dev/null | head -1 || true)"
-  if [[ -n "$raiz" && "$dev" == "/dev/$raiz" ]]; then erro "$dev é o disco do sistema. Recusado."; exit 1; fi
+  # Só aceita o disco inteiro (ex.: /dev/sdb), nunca uma partição (ex.: /dev/sdb1).
+  if [[ "$(lsblk -dno TYPE "$dev" 2>/dev/null)" != "disk" ]]; then
+    erro "$dev não é um disco inteiro (é partição ou outro tipo). Use o nome do disco, ex.: /dev/sdb."; exit 1
+  fi
+  # Nunca mexe no disco onde o sistema está (/, /boot, /boot/efi, /home), mesmo com
+  # Btrfs e criptografia no meio: sobe a "árvore" de cada um até achar o disco físico.
+  local alvo disco
+  for alvo in / /boot /boot/efi /home; do
+    findmnt -n "$alvo" >/dev/null 2>&1 || continue
+    while read -r disco; do
+      if [[ "$disco" == "$dev" ]]; then erro "$dev é o disco do sistema. Recusado."; exit 1; fi
+    done < <(lsblk -rnspo NAME,TYPE "$(findmnt -nvo SOURCE "$alvo")" 2>/dev/null | awk '$2=="disk"{print $1}')
+  done
   # Nunca mexe em disco com algo montado.
   if lsblk -rno MOUNTPOINTS "$dev" | grep -q .; then erro "$dev tem partições em uso (montadas). Desmonte antes."; exit 1; fi
 
