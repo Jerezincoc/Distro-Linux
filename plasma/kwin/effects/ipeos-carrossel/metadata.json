@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "IpeOS"
+            }
+        ],
+        "Category": "Window Management",
+        "Description": "Apps recentes em carrossel (estilo celular) com 'fechar tudo'. Atalho: Meta+Tab.",
+        "Description[pt_BR]": "Apps recentes em carrossel (estilo celular) com 'fechar tudo'. Atalho: Meta+Tab.",
+        "EnabledByDefault": false,
+        "Id": "ipeos-carrossel",
+        "License": "GPL-2.0-or-later",
+        "Name": "IpeOS: apps recentes",
+        "Name[pt_BR]": "IpeOS: apps recentes"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "declarativescript"
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IpeOS bolinha de notificação
+Exec=/usr/local/bin/ipeos-bolinha
+Icon=preferences-desktop-notification
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+Terminal=false
+NoDisplay=true

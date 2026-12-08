@@ -51,6 +51,8 @@ inotify-tools     # perceber arquivos novos/salvos
 restic            # backup incremental
 snapper           # ponto de restauração (precisa de btrfs)
 python3-gobject   # usado pelo silenciador de avisos
+python3-pyside6   # bolinha de notificação (interface em QML)
+layer-shell-qt    # prende a bolinha no canto da tela (Wayland); normalmente já vem com o Plasma
 flatpak
 firewalld
 dnf5-plugin-automatic  # atualizações automáticas

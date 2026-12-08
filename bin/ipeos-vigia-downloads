@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # IpeOS: avisa quando um download termina na pasta Downloads
 # e quando um render do Blender termina (o Blender deixa um arquivinho em /mnt/blender/.ipeos).
+# Os avisos levam a marca "x-ipeos-tipo" (download/render): é por ela que a bolinha
+# de notificação (ipeos-bolinha) sabe que o aviso é dela.
 # Navegadores baixam em arquivo temporário (.crdownload/.part) e, ao terminar,
 # renomeiam para o nome final. É esse "renomear" que este programa percebe.
 set -euo pipefail
+AV=(-a IpeOS -h string:desktop-entry:ipeos-avisos)
 PASTA="$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")"
 mkdir -p "$PASTA"
 
@@ -14,8 +17,8 @@ if [[ -d /mnt/blender ]]; then
   (
     inotifywait -m -q -e close_write --format '%f' "$RENDER" | while read -r nome; do
       case "$nome" in
-        render-terminou)  notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "O render do Blender terminou." ;;
-        render-cancelado) notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "O render do Blender foi cancelado." ;;
+        render-terminou)  notify-send "${AV[@]}" -h string:x-ipeos-tipo:render -h string:x-ipeos-pasta:/mnt/blender -i emblem-ok-symbolic "Render terminou" "O render do Blender terminou." ;;
+        render-cancelado) notify-send "${AV[@]}" -h string:x-ipeos-tipo:render -h string:x-ipeos-pasta:/mnt/blender -u critical -i dialog-warning "Render cancelado" "O render do Blender foi cancelado." ;;
       esac
     done
   ) &
@@ -28,5 +31,5 @@ inotifywait -m -q -e moved_to --format '%f' "$PASTA" | while read -r nome; do
   esac
   # O nome do arquivo vem do site: escapa < > & para não virar formatação/link no aviso.
   nome="${nome//&/&amp;}"; nome="${nome//</&lt;}"; nome="${nome//>/&gt;}"
-  notify-send -a IpeOS -i folder-download "IpeOS" "Download concluído: $nome"
+  notify-send "${AV[@]}" -h string:x-ipeos-tipo:download -i folder-download "Download concluído" "$nome"
 done

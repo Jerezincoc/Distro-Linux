@@ -50,6 +50,7 @@ sudo ./scripts/04-seguranca.sh            # sandbox dos apps + destrave pelo TPM
 | `30-terminal.sh` | Zsh com prompt de duas linhas do Kali e perfil do Konsole. |
 | `40-backup.sh` | Liga a pergunta "backup agora ou depois?" (o backup em si é o passo 08). |
 | `50-avisos.sh` | Avisos de fim de download e de render; atalho do WhatsApp Web (Brave). |
+| `60-bolinha-e-carrossel.sh` | Bolinha de notificação no canto e carrossel de apps recentes (Meta+Tab). Ver [`docs/bolinha-e-carrossel.md`](docs/bolinha-e-carrossel.md). |
 
 ### `bin/` (comandos do IpeOS)
 | Comando | Para quê |
@@ -57,6 +58,7 @@ sudo ./scripts/04-seguranca.sh            # sandbox dos apps + destrave pelo TPM
 | `ipeos-modo` | Modos `jogo`, `estudo`, `standby` (Meta+1/2/3; apertar de novo volta ao normal). |
 | `ipeos-silenciar` | Silencia os avisos enquanto roda (usado pelo modo). |
 | `ipeos-standby-guardiao` | No Standby, impede o PC de dormir enquanto há render/download e solta quando acaba. |
+| `ipeos-bolinha` | A bolinha de notificação (`teste`, `plano-b`, `ligar`). |
 | `ipeos-fechar-tudo` | Meta+Shift+Q: pergunta e fecha todas as janelas (cada app ainda pergunta pelo que não foi salvo). |
 | `ipeos-tema` | `claro`, `escuro`, `auto` e `destaque "#RRGGBB"`. |
 | `ipeos-fonte` | Troca a fonte da interface ou do terminal (Atkinson, Lexend, IBM Plex, Fira Code...). |
