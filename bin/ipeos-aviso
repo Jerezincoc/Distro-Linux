@@ -7,10 +7,14 @@ set -uo pipefail
 nome="${1:-Tarefa}"; shift || true
 [[ "${1:-}" == "--" ]] && shift
 [[ $# -gt 0 ]] || { echo 'Uso: ipeos-aviso "Nome" -- comando args...'; exit 1; }
+# Tipo do aviso para a bolinha: render se o comando for o Blender, senão download.
+# Para escolher: IPEOS_TIPO=render ipeos-aviso "Nome" -- comando
+tipo="${IPEOS_TIPO:-download}"; [[ -z "${IPEOS_TIPO:-}" && "$*" == *blender* ]] && tipo=render
 "$@"; codigo=$?
+AV=(-a IpeOS -h string:desktop-entry:ipeos-avisos -h "string:x-ipeos-tipo:$tipo")
 if [[ $codigo -eq 0 ]]; then
-  notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "$nome terminou."
+  notify-send "${AV[@]}" -i emblem-ok-symbolic "$nome terminou" "Concluído."
 else
-  notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "$nome parou com erro (código $codigo)."
+  notify-send "${AV[@]}" -u critical -i dialog-warning "$nome parou com erro" "Código $codigo."
 fi
 exit $codigo

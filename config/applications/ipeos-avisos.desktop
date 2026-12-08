@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Avisos do IpeOS
+Comment=Fim de download e de render (mostrados pela bolinha de notificação)
+Exec=ipeos-bolinha
+Icon=preferences-desktop-notification
+NoDisplay=true
+Terminal=false

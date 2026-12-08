@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+# IpeOS: a "bolinha" de notificação.
+#
+# O que faz: uma bolinha pequena na cor de destaque fica no canto da tela. Quando chega
+# um aviso que importa (fim de download, fim de render, WhatsApp), ela se abre num cartão
+# e depois volta a ser bolinha. A bolinha fica ali, quieta, até você clicar nela.
+#
+# Como funciona (resumo técnico):
+#   * Quem recebe os avisos continua sendo o Plasma (histórico no sino, "Não perturbe").
+#   * Este programa só ESCUTA os avisos que passam no D-Bus (com "busctl monitor").
+#   * Para os avisos que ele mostra, o pop-up padrão do Plasma é desligado (só o pop-up;
+#     o aviso continua no histórico). Ver scripts/usuario/60-bolinha-e-carrossel.sh.
+#   * A janela da bolinha usa "layer-shell" (o jeito do Wayland de pôr algo fixo num canto).
+#
+# Comandos:
+#   ipeos-bolinha               roda a bolinha (é iniciado sozinho ao entrar na sessão)
+#   ipeos-bolinha teste         manda 3 avisos de exemplo (download, render, WhatsApp)
+#   ipeos-bolinha plano-b       desliga a bolinha e volta ao aviso nativo do Plasma, no canto
+#   ipeos-bolinha ligar         volta a usar a bolinha (desfaz o plano-b)
+#   ipeos-bolinha --janela-comum   roda numa janela comum (para testar fora do Plasma)
+#
+# Ajustes: ~/.config/ipeos/bolinha.conf (modelo em /usr/local/share/ipeos/bolinha/bolinha.conf)
+import configparser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CASA = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", CASA / ".config"))
+ESTADO = Path(os.environ.get("XDG_STATE_HOME", CASA / ".local/state"))
+ARQ_CONF = CONFIG / "ipeos/bolinha.conf"
+ARQ_MODO = ESTADO / "ipeos/modo"
+KDEGLOBALS = CONFIG / "kdeglobals"
+AUTOSTART = CONFIG / "autostart/ipeos-bolinha.desktop"
+
+# Onde ficam os arquivos QML: ao lado do programa (repositório) ou instalados.
+def pasta_qml():
+    aqui = Path(__file__).resolve().parent
+    for p in (aqui.parent / "config/bolinha", Path("/usr/local/share/ipeos/bolinha")):
+        if (p / "Bolinha.qml").exists():
+            return p
+    sys.exit("ipeos-bolinha: não achei os arquivos QML (config/bolinha).")
+
+
+PADRAO = {
+    "canto": "superior-direito",   # superior-direito | superior-esquerdo | inferior-direito | inferior-esquerdo
+    "margem": "14",
+    "monitor": "",                 # vazio = monitor principal; ou o nome (ex.: DP-1)
+    "cor": "",                     # vazio = cor de destaque do sistema; ou "#E8B931"
+    "segundos_aberto": "6",        # quanto tempo o cartão fica aberto
+    "mostrar_texto_whatsapp": "sim",   # "nao" = só mostra "Nova mensagem"
+    "reduzir_movimento": "auto",   # auto (segue ipeos-movimento) | sim | nao
+    "filtro_whatsapp": "whatsapp",  # expressão procurada no nome do app, título ou texto
+}
+
+
+def ler_conf():
+    c = configparser.ConfigParser()
+    c.read_dict({"bolinha": PADRAO})
+    c.read(ARQ_CONF, encoding="utf-8")
+    return c["bolinha"]
+
+
+def ler_kdeglobals():
+    """Lê o kdeglobals do KDE sem depender de bibliotecas do KDE."""
+    c = configparser.ConfigParser(interpolation=None, strict=False)
+    c.optionxform = str
+    try:
+        c.read(KDEGLOBALS, encoding="utf-8")
+    except configparser.Error:
+        pass
+    return c
+
+
+def rgb_para_hex(txt, padrao):
+    try:
+        partes = [int(x) for x in txt.split(",")[:3]]
+        return "#{:02X}{:02X}{:02X}".format(*partes)
+    except (ValueError, TypeError, AttributeError):
+        return padrao
+
+
+def modo_atual():
+    for arq in (ARQ_MODO, Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "ipeos/modo"):
+        try:
+            return arq.read_text().strip() or "normal"
+        except OSError:
+            continue
+    return "normal"
+
+
+# ---------------------------------------------------------------------------
+# Leitura dos avisos que passam no D-Bus.
+# "busctl --user monitor --json=short" imprime uma linha JSON por mensagem.
+# Notify(app_name, replaces_id, app_icon, summary, body, actions, hints, expire_timeout)
+# ---------------------------------------------------------------------------
+def _valor(v):
+    """busctl escreve variantes como {"type": "s", "data": ...}: tira a casca."""
+    if isinstance(v, dict) and set(v) >= {"type", "data"}:
+        return _valor(v["data"])
+    return v
+
+
+def ler_notify(linha):
+    """Recebe uma linha do busctl e devolve um dicionário com o aviso, ou None."""
+    try:
+        msg = json.loads(linha)
+    except ValueError:
+        return None
+    if msg.get("member") != "Notify" or msg.get("type") != "method_call":
+        return None
+    dados = (msg.get("payload") or {}).get("data") or []
+    if len(dados) < 7:
+        return None
+    hints = {k: _valor(v) for k, v in (dados[6] or {}).items()}
+    return {
+        "app": str(dados[0] or ""),
+        "icone": str(dados[2] or ""),
+        "titulo": str(dados[3] or ""),
+        "texto": str(dados[4] or ""),
+        "hints": hints,
+    }
+
+
+def tirar_html(txt):
+    txt = re.sub(r"<[^>]+>", "", txt)
+    return txt.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").strip()
+
+
+def classificar(aviso, conf):
+    """Decide se o aviso vai para a bolinha. Devolve 'download', 'render', 'whatsapp' ou None."""
+    tipo = str(aviso["hints"].get("x-ipeos-tipo", ""))
+    if tipo in ("download", "render"):
+        return tipo
+    alvo = " ".join([aviso["app"], str(aviso["hints"].get("desktop-entry", "")),
+                     aviso["titulo"], aviso["texto"]])
+    filtro = conf.get("filtro_whatsapp", "whatsapp") or "whatsapp"
+    if re.search(filtro, alvo, re.IGNORECASE):
+        return "whatsapp"
+    return None
+
+
+def montar_cartao(aviso, tipo, conf):
+    titulo = tirar_html(aviso["titulo"])
+    texto = tirar_html(aviso["texto"])
+    # O Chromium/Brave põe o endereço do site na primeira linha do texto: tiramos.
+    texto = "\n".join(l for l in texto.splitlines() if "web.whatsapp.com" not in l).strip()
+    if tipo == "whatsapp":
+        if conf.get("mostrar_texto_whatsapp", "sim").lower().startswith("n"):
+            texto = "Nova mensagem"
+        titulo = titulo or "WhatsApp"
+    rotulo = {"download": "Download", "render": "Render", "whatsapp": "WhatsApp"}[tipo]
+    erro = aviso["hints"].get("urgency") in (2, "2") or "erro" in texto.lower() or "cancelado" in texto.lower()
+    return {
+        "tipo": tipo,
+        "rotulo": rotulo,
+        "titulo": titulo or rotulo,
+        "texto": texto.split("\n")[0][:140],
+        "erro": bool(erro),
+        "pasta": str(aviso["hints"].get("x-ipeos-pasta", "")),
+        "hora": time.strftime("%H:%M"),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Comandos auxiliares (teste, plano B)
+# ---------------------------------------------------------------------------
+def kwrite(*args):
+    exe = shutil.which("kwriteconfig6")
+    if not exe:
+        print("kwriteconfig6 não encontrado (vem com o Plasma).", file=sys.stderr)
+        return
+    subprocess.run([exe, *args], check=False)
+
+
+APPS_SEM_POPUP = ["ipeos-avisos", "brave-browser"]  # o pop-up deles vira bolinha
+
+
+def popups_plasma(mostrar):
+    v = "true" if mostrar else "false"
+    for app in APPS_SEM_POPUP:
+        kwrite("--file", "plasmanotifyrc", "--group", "Applications", "--group", app, "--key", "ShowPopups", v)
+
+
+def cmd_teste():
+    ns = shutil.which("notify-send") or sys.exit("notify-send não encontrado (pacote libnotify).")
+    base = [ns, "-a", "IpeOS", "-h", "string:desktop-entry:ipeos-avisos"]
+    subprocess.run(base + ["-h", "string:x-ipeos-tipo:download", "-i", "folder-download",
+                           "Download concluído", "minecraft-mods.zip"])
+    time.sleep(2)
+    subprocess.run(base + ["-h", "string:x-ipeos-tipo:render", "-i", "emblem-ok-symbolic",
+                           "Render terminou", "picareta_diamante.blend (2 min 14 s)"])
+    time.sleep(2)
+    subprocess.run([ns, "-a", "WhatsApp", "-i", "internet-chat", "Maria", "Chego em 10 minutos"])
+    print("Enviados 3 avisos de teste. Se a bolinha estiver rodando, ela abre no canto.")
+
+
+def cmd_plano_b():
+    popups_plasma(True)
+    # Aviso nativo do Plasma no canto superior direito (o mais longe do dock).
+    kwrite("--file", "plasmanotifyrc", "--group", "Notifications", "--key", "PopupPosition", "TopRight")
+    if AUTOSTART.exists():
+        AUTOSTART.rename(AUTOSTART.with_suffix(".desktop.desligado"))
+    subprocess.run(["pkill", "-f", "ipeos-bolinha$"], check=False)
+    print("Plano B ligado: o aviso nativo do Plasma aparece no canto superior direito.")
+    print("A bolinha foi desligada. Para voltar: ipeos-bolinha ligar")
+
+
+def cmd_ligar():
+    popups_plasma(False)
+    desligado = AUTOSTART.with_suffix(".desktop.desligado")
+    if desligado.exists():
+        desligado.rename(AUTOSTART)
+    subprocess.Popen([sys.argv[0]], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("Bolinha ligada.")
+
+
+# ---------------------------------------------------------------------------
+# Programa principal (interface em QML)
+# ---------------------------------------------------------------------------
+def rodar(janela_comum=False):
+    try:
+        from PySide6.QtCore import (Property, QFileSystemWatcher, QObject, QProcess,
+                                    QRect, QTimer, QUrl, Signal, Slot)
+        from PySide6.QtGui import QGuiApplication, QRegion
+        from PySide6.QtQml import QQmlApplicationEngine
+    except ImportError:
+        sys.exit("ipeos-bolinha: falta o PySide6 (sudo dnf install python3-pyside6).\n"
+                 "Enquanto isso, use o plano B: ipeos-bolinha plano-b")
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "wayland;xcb")
+    app = QGuiApplication(sys.argv)
+    app.setApplicationName("ipeos-bolinha")
+    app.setDesktopFileName("ipeos-bolinha")
+
+    class Ponte(QObject):
+        """Liga o Python ao QML: avisos novos, cores, movimento e ações de clique."""
+        chegou = Signal("QVariant")
+        visualMudou = Signal()
+
+        def __init__(self):
+            super().__init__()
+            self._conf = ler_conf()
+            self._cores = {}
+            self.janela = None
+            self.recarregar()
+
+        def recarregar(self):
+            self._conf = ler_conf()
+            kg = ler_kdeglobals()
+            def k(grupo, chave, padrao):
+                return kg.get(grupo, chave, fallback=padrao) if kg.has_section(grupo) else padrao
+            cor = self._conf.get("cor", "").strip()
+            if not re.fullmatch(r"#[0-9A-Fa-f]{6}", cor):
+                cor = rgb_para_hex(k("General", "AccentColor", ""), "#E8B931")
+            fator = k("KDE", "AnimationDurationFactor", "1")
+            try:
+                fator = float(fator)
+            except ValueError:
+                fator = 1.0
+            rm = self._conf.get("reduzir_movimento", "auto").lower()
+            reduzir = rm.startswith("s") or (rm == "auto" and fator <= 0.25)
+            self._cores = {
+                "destaque": cor,
+                "fundo": rgb_para_hex(k("Colors:Window", "BackgroundNormal", ""), "#2A2926"),
+                "texto": rgb_para_hex(k("Colors:Window", "ForegroundNormal", ""), "#EDEAE3"),
+                "texto2": rgb_para_hex(k("Colors:Window", "ForegroundInactive", ""), "#A39F95"),
+                "erro": "#C8553D",
+                "fator": 0.0 if fator <= 0 else fator,
+                "reduzir": reduzir,
+                "canto": self._conf.get("canto", "superior-direito"),
+                "segundos": max(2, int(self._conf.get("segundos_aberto", "6") or 6)),
+            }
+            self.visualMudou.emit()
+
+        @Property("QVariant", notify=visualMudou)
+        def visual(self):
+            return self._cores
+
+        @Slot(int, int, int, int)
+        def mascara(self, x, y, w, h):
+            # Só a bolinha/cartão recebe o mouse; o resto da janela "deixa passar".
+            if self.janela is not None:
+                self.janela.setMask(QRegion(QRect(x, y, max(1, w), max(1, h))))
+
+        @Slot("QVariant")
+        def abrir(self, cartao):
+            tipo = cartao.get("tipo") if hasattr(cartao, "get") else None
+            if tipo == "whatsapp":
+                cmd = ["gtk-launch", "ipeos-whatsapp"] if shutil.which("gtk-launch") \
+                    else ["kioclient", "exec", str(CASA / ".local/share/applications/ipeos-whatsapp.desktop")]
+            elif tipo == "download":
+                pasta = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True).stdout.strip()
+                cmd = ["xdg-open", pasta or str(CASA / "Downloads")]
+            elif tipo == "render":
+                cmd = ["xdg-open", cartao.get("pasta") or "/mnt/blender"]
+            else:
+                return
+            try:
+                subprocess.Popen(cmd, start_new_session=True,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                pass
+
+        def receber(self, aviso):
+            modo = modo_atual()
+            if modo in ("jogo", "estudo"):
+                return  # silêncio total nos modos Jogo e Estudo
+            tipo = classificar(aviso, self._conf)
+            if not tipo:
+                return
+            cartao = montar_cartao(aviso, tipo, self._conf)
+            cartao["soBolinha"] = (modo == "standby")  # telas apagadas: só acende a bolinha
+            self.chegou.emit(cartao)
+
+    ponte = Ponte()
+
+    # Recarrega cores/movimento quando o tema ou o ajuste mudar.
+    vigia = QFileSystemWatcher()
+    for p in (KDEGLOBALS, ARQ_CONF):
+        if p.exists():
+            vigia.addPath(str(p))
+    def mudou(caminho):
+        QTimer.singleShot(300, ponte.recarregar)
+        if caminho not in vigia.files() and Path(caminho).exists():
+            vigia.addPath(caminho)  # editores trocam o arquivo inteiro: vigiar de novo
+    vigia.fileChanged.connect(mudou)
+
+    # Escuta do D-Bus
+    proc = QProcess()
+    proc.setProgram(shutil.which("busctl") or "busctl")
+    proc.setArguments(["--user", "monitor", "--json=short",
+                       "--match", "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"])
+    resto = {"buf": b""}
+    def ler():
+        resto["buf"] += bytes(proc.readAllStandardOutput())
+        *linhas, resto["buf"] = resto["buf"].split(b"\n")
+        for l in linhas:
+            aviso = ler_notify(l.decode("utf-8", "replace"))
+            if aviso:
+                ponte.receber(aviso)
+    proc.readyReadStandardOutput.connect(ler)
+    def caiu(*_):
+        print("ipeos-bolinha: a escuta do D-Bus parou; tentando de novo em 5 s.", file=sys.stderr)
+        QTimer.singleShot(5000, proc.start)
+    proc.finished.connect(caiu)
+    proc.start()
+
+    motor = QQmlApplicationEngine()
+    motor.rootContext().setContextProperty("ponte", ponte)
+    pasta = pasta_qml()
+    principal = "bolinha-janela-comum.qml" if janela_comum else "bolinha-camada.qml"
+    motor.load(QUrl.fromLocalFile(str(pasta / principal)))
+    if not motor.rootObjects():
+        if not janela_comum:
+            print("ipeos-bolinha: não consegui abrir a janela de canto (layer-shell-qt).\n"
+                  "Confira: sudo dnf install layer-shell-qt   ou use: ipeos-bolinha plano-b",
+                  file=sys.stderr)
+        sys.exit(1)
+    janela = motor.rootObjects()[0]
+    ponte.janela = janela
+    nome_monitor = ler_conf().get("monitor", "").strip()
+    alvo = next((s for s in app.screens() if s.name() == nome_monitor), app.primaryScreen())
+    if alvo is not None:
+        janela.setScreen(alvo)
+    janela.setProperty("visible", True)
+    code = app.exec()
+    proc.finished.disconnect(caiu)
+    proc.kill()
+    proc.waitForFinished(1000)
+    return code
+
+
+def main():
+    args = sys.argv[1:]
+    if args[:1] == ["teste"]:
+        return cmd_teste()
+    if args[:1] == ["plano-b"]:
+        return cmd_plano_b()
+    if args[:1] == ["ligar"]:
+        return cmd_ligar()
+    if args[:1] in (["-h"], ["--help"], ["ajuda"]):
+        print(__doc__ or open(__file__, encoding="utf-8").read().split("import ")[0])
+        return 0
+    return rodar(janela_comum="--janela-comum" in args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

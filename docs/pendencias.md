@@ -13,8 +13,8 @@ na máquina virtual (veja `testes-vm.md`) antes de instalar no PC de verdade.
 
 ## Interface
 - **Dock da API de scripts do Plasma 6** (`config/plasma/dock-e-relogio.js`): as propriedades `lengthMode`, `floating` e `hiding` precisam ser testadas. O script apaga os painéis existentes e recria.
-- **Carrossel de apps recentes:** o Plasma 6 não tem mais o "Cover Switch". Meta+Tab abre a Visão Geral (grade com rolagem de áreas de trabalho). Um carrossel igual ao do celular exigiria um efeito de terceiros ou próprio.
-- **Notificação como "bolinha no canto":** NÃO feito. O Plasma mostra o cartão padrão. Precisa de um plasmoid próprio (parte do design final).
+- **Carrossel de apps recentes (Meta+Tab):** feito como efeito próprio do KWin (`plasma/kwin/effects/ipeos-carrossel`). Conferido só fora do KWin, com peças falsas. Testar na VM. Ver [`bolinha-e-carrossel.md`](bolinha-e-carrossel.md).
+- **Notificação como "bolinha no canto":** feita (`bin/ipeos-bolinha`), conferida numa janela de teste fora do Plasma. Não testada em Plasma real: depende do QML do `layer-shell-qt` e de reconhecer o aviso do WhatsApp vindo do Brave. Plano B pronto: `ipeos-bolinha plano-b`.
 - **Meta+1/2/3:** o Plasma já usa esses atalhos para a barra de tarefas. O script os solta, mas só vale depois de sair e entrar na sessão.
 - **Papel de parede animado:** ainda não existe. O modo Jogo/Standby já pausa qualquer processo chamado `ipeos-papel` (o nome combinado para quando ele existir).
 - **Tela de login (foto, nome):** não configurada aqui.

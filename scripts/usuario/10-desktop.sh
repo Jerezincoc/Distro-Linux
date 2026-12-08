@@ -21,13 +21,13 @@ atalho() {  # atalho ARQUIVO GRUPO NOME "atual,padrão,descrição"
 # Meta+Shift+seta: manda a janela para o outro monitor
 atalho kglobalshortcutsrc kwin "Window to Next Screen"     "Meta+Shift+Right,Meta+Shift+Right,Move Window to Next Screen"
 atalho kglobalshortcutsrc kwin "Window to Previous Screen" "Meta+Shift+Left,Meta+Shift+Left,Move Window to Previous Screen"
-# Meta+Tab: visão geral das janelas abertas (rolagem, estilo "apps recentes" do celular)
-atalho kglobalshortcutsrc kwin "Overview" "Meta+Tab,Meta+W,Toggle Overview"
+# Meta+Tab é do carrossel de apps recentes (scripts/usuario/60-bolinha-e-carrossel.sh).
+# A Visão Geral do Plasma fica no atalho padrão dela, Meta+W.
+atalho kglobalshortcutsrc kwin "Overview" "Meta+W,Meta+W,Toggle Overview"
 # Meta+1/2/3 normalmente ativam apps da barra de tarefas; soltamos para os modos.
 for n in 1 2 3; do
   atalho kglobalshortcutsrc plasmashell "activate task manager entry $n" "none,Meta+$n,Activate Task Manager Entry $n"
 done
-incerto "Meta+Tab abre a 'Visão Geral' do KWin (grade de janelas). Um carrossel exato estilo celular NÃO existe no Plasma 6 padrão (Cover Switch foi removido). Ver docs/pendencias.md."
 
 # 3) Sempre abrir tudo fechado
 rodar kwriteconfig6 --file ksmserverrc --group General --key loginMode emptySession

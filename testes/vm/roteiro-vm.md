@@ -31,6 +31,11 @@ Use **VirtualBox** ou **GNOME Boxes** (no Windows, VirtualBox). ISO oficial: Fed
 ## 3. Atalhos e apps recentes
 - [ ] Carrossel de janelas recentes abre e rola
 - [ ] "Fechar tudo" fecha as janelas e **pergunta** antes de fechar algo não salvo
+- [ ] `ipeos-bolinha teste`: nasce a bolinha no canto superior direito, vira cartão e volta a ser bolinha; clique na bolinha mostra a lista
+- [ ] Bolinha: em modo Jogo/Estudo não aparece nada; com `ipeos-movimento reduzido` o cartão só esmaece
+- [ ] Bolinha: aviso do WhatsApp Web (Brave) aparece na bolinha e **não** aparece em dobro no pop-up do Plasma
+- [ ] Meta+Tab abre o carrossel; rodinha passa os apps; arrastar para cima fecha; Enter vai para o app
+- [ ] Carrossel: "Fechar tudo" com um arquivo não salvo no OnlyOffice pergunta antes, e o OnlyOffice pergunta de novo
 - [ ] Ao ligar, nada abre sozinho (só sistema e relógio)
 
 ## 4. Modos
