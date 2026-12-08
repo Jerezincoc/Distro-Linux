@@ -1,0 +1,16 @@
+# Programas CONFIÁVEIS: instalados no sistema, fora do sandbox.
+# Só entra aqui o que você escolheu e conhece (decisão do usuário).
+# Qualquer coisa fora desta lista, ao ser instalada com `ipeos-instalar-app`, vai para o sandbox (Flatpak).
+# Use o ID/nome do pacote dnf, ou o ID do Flatpak (os de pacotes/flatpak.txt já têm permissões próprias).
+git
+python3
+python3-pip
+codium
+brave-browser
+okular
+nmap
+wireshark
+tcpdump
+restic
+zsh
+gamemode

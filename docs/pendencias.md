@@ -23,7 +23,7 @@ na máquina virtual (veja `testes-vm.md`) antes de instalar no PC de verdade.
 ## Sistema
 - **Destrave pelo TPM:** o script mantém a senha do disco (e oferece chave de recuperação). Você pediu "sem senha de disco" no uso diário, e isso acontece, mas eu não removo a senha antiga: se a BIOS ou o Secure Boot mudar, só ela destrava o disco. Recomendo manter.
 - **Bluetooth sob demanda:** regra do udev, a testar com o seu receptor USB.
-- **Ponto de restauração:** precisa de btrfs (padrão do Fedora KDE). Se você instalar em ext4/xfs, as atualizações grandes são adiadas em vez de feitas sem proteção.
+- **Ponto de restauração:** decidido Btrfs + Snapper. Em outro sistema de arquivos, as atualizações grandes são adiadas.
 - **Standby:** apagar telas usa `kscreen-doctor --dpms off`. Como "render ou download rodando" é detectado: uso de CPU de certos programas ou velocidade de rede (ajustável em `~/.config/ipeos/standby.conf`).
 - **Aviso de fim de render:** o Blender deixa um arquivo em `/mnt/blender/.ipeos` e o IpeOS mostra o aviso. Depende do Blender carregar o script (a testar).
 - **Kickstart:** não usei. A instalação com disco criptografado e TPM é feita pelo instalador normal do Fedora (Anaconda). Um kickstart faz sentido só na hora de gerar a ISO do IpeOS.
