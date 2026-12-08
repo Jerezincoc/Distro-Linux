@@ -1,0 +1,12 @@
+[Unit]
+Description=IpeOS: pergunta se faz backup quando você salva arquivos
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/local/bin/ipeos-backup-vigia
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

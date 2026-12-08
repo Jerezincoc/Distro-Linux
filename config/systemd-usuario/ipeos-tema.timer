@@ -1,0 +1,9 @@
+[Unit]
+Description=IpeOS: confere o tema claro/escuro a cada 10 minutos
+
+[Timer]
+OnStartupSec=20s
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

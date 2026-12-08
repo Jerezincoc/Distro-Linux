@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# IpeOS: tema claro/escuro.
+#   ipeos-tema auto      -> claro das 07:00 às 18:59, escuro à noite (padrão)
+#   ipeos-tema claro     -> fixa o claro (troca manual)
+#   ipeos-tema escuro    -> fixa o escuro
+#   ipeos-tema aplicar   -> usado pelo timer: aplica o que estiver valendo
+# Também: ipeos-tema destaque "#E8B931"   (cor de destaque; padrão amarelo do ipê)
+set -euo pipefail
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/ipeos"; ARQ="$ESTADO/tema"
+mkdir -p "$ESTADO"
+HORA_CLARO="${IPEOS_HORA_CLARO:-7}"; HORA_ESCURO="${IPEOS_HORA_ESCURO:-19}"
+
+aplicar_esquema() {
+  plasma-apply-colorscheme "$1" >/dev/null 2>&1 || echo "Esquema $1 não encontrado (rode scripts/usuario/20-tema.sh)." >&2
+}
+aplicar() {
+  local modo; modo="$(cat "$ARQ" 2>/dev/null || echo auto)"
+  if [[ "$modo" == "auto" ]]; then
+    local h; h=$((10#$(date +%H)))
+    if (( h >= HORA_CLARO && h < HORA_ESCURO )); then modo=claro; else modo=escuro; fi
+  fi
+  [[ "$modo" == "claro" ]] && aplicar_esquema IpeClaro || aplicar_esquema IpeEscuro
+}
+hex_para_rgb() { local h="${1#\#}"; printf '%d,%d,%d' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"; }
+
+case "${1:-aplicar}" in
+  auto|claro|escuro) echo "$1" > "$ARQ"; aplicar ;;
+  aplicar) aplicar ;;
+  destaque)
+    [[ "${2:-}" =~ ^#[0-9A-Fa-f]{6}$ ]] || { echo 'Use: ipeos-tema destaque "#E8B931"'; exit 1; }
+    kwriteconfig6 --file kdeglobals --group General --key AccentColor "$(hex_para_rgb "$2")"
+    aplicar ;;
+  *) echo "Uso: ipeos-tema auto|claro|escuro|destaque COR"; exit 1 ;;
+esac

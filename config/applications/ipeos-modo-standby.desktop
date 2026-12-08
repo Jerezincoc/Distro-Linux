@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Modo Standby
+Comment=Modo Standby
+Exec=ipeos-modo standby
+Icon=system-suspend
+Categories=Utility;
+Terminal=false
+X-KDE-Shortcuts=Meta+3

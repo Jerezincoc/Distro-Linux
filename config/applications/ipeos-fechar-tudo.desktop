@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fechar tudo
+Comment=Fechar tudo
+Exec=ipeos-fechar-tudo
+Icon=window-close
+Categories=Utility;
+Terminal=false
+X-KDE-Shortcuts=Meta+Shift+Q

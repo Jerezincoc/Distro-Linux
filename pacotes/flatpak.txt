@@ -1,0 +1,9 @@
+# Aplicativos Flatpak (Flathub). Formato: ID_DO_APP
+# Cada um roda em sandbox; as permissões estão em scripts/04-seguranca.sh.
+org.blender.Blender            # Blender (confira no 1º uso se a RX 7600 aparece para render, ver docs/testes-vm.md)
+net.blockbench.Blockbench      # modelos 3D para itens de Minecraft
+org.kde.krita                  # Krita
+org.onlyoffice.desktopeditors  # OnlyOffice
+md.obsidian.Obsidian           # Obsidian
+com.valvesoftware.Steam        # Steam com Proton
+com.mojang.Minecraft           # Launcher do Minecraft (empacotado pela comunidade no Flathub, NÃO é do Flathub oficial da Mojang)

@@ -1,0 +1,27 @@
+# IpeOS: terminal com o visual do Kali (prompt de duas linhas).
+#   ┌──(usuario㉿maquina)-[~/pasta]
+#   └─$
+# Carregado pelo ~/.zshrc (ver scripts/usuario/30-terminal.sh).
+
+autoload -U colors && colors
+setopt PROMPT_SUBST
+
+# Cores: azul para a moldura, verde-ipê claro para o usuário. (Só aparência.)
+PROMPT=$'%F{blue}┌──(%B%F{green}%n㉿%m%b%F{blue})-[%B%F{white}%~%b%F{blue}]\n└─%B%F{blue}%(!.#.$)%b%f '
+
+# Histórico decente
+HISTFILE=~/.zsh_history; HISTSIZE=10000; SAVEHIST=10000
+setopt HIST_IGNORE_DUPS SHARE_HISTORY
+
+# Autocompletar
+autoload -Uz compinit && compinit -d ~/.cache/zcompdump
+
+# Sugestões e cores de comandos (pacotes do Fedora)
+for f in /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+         /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  [[ -r "$f" ]] && source "$f"
+done
+
+alias ls='ls --color=auto'
+alias ll='ls -lah'
+alias grep='grep --color=auto'

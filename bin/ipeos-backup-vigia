@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# IpeOS: backup que PERGUNTA.
+# Quando você salva arquivos nas pastas vigiadas, depois de uns instantes aparece:
+#   "Fazer backup agora ou depois?"
+#   Agora  -> copia SÓ os arquivos que mudaram (restic, incremental) para o HD
+#   Depois -> pergunta de novo em 1 hora
+#   Hoje não -> não pergunta mais até amanhã
+# Os arquivos mudados ficam numa fila, então nada se perde se você disser "depois".
+#
+# Configuração em ~/.config/ipeos/backup.conf (criada pelo scripts/usuario/40-backup.sh).
+set -uo pipefail
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/ipeos/backup.conf"
+[[ -f "$CONF" ]] || { echo "Falta $CONF (rode scripts/usuario/40-backup.sh)"; exit 1; }
+# shellcheck disable=SC1090
+source "$CONF"   # define PASTAS, DESTINO, ARQ_SENHA, ESPERA_SEG, ADIAR_MIN
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/ipeos"; mkdir -p "$ESTADO"
+FILA="$ESTADO/backup-fila"; PROXIMO="$ESTADO/backup-proximo-aviso"
+touch "$FILA"; [[ -f "$PROXIMO" ]] || echo 0 > "$PROXIMO"
+
+IGNORAR='(\.part$|\.crdownload$|\.tmp$|~$|\.swp$|/\.git/|/\.cache/|/node_modules/|\.blend[0-9]+$)'
+
+# Vigia (em segundo plano): anota cada arquivo salvo na fila.
+read -r -a LISTA <<<"$PASTAS"
+inotifywait -m -r -q -e close_write,moved_to --exclude "$IGNORAR" --format '%w%f' "${LISTA[@]}" \
+  >> "$FILA" &
+VIGIA=$!
+trap 'kill $VIGIA 2>/dev/null' EXIT
+
+fazer_backup() {
+  local lote="$ESTADO/backup-lote"
+  mv "$FILA" "$lote"; : > "$FILA"          # novos arquivos continuam entrando na fila nova
+  sort -u "$lote" | while read -r f; do [[ -f "$f" ]] && echo "$f"; done > "$lote.existentes"
+  local n; n="$(wc -l < "$lote.existentes")"
+  if ! mountpoint -q "$(dirname "$DESTINO")"; then
+    notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "O disco de backup não está ligado. Tento de novo depois."
+    cat "$lote" >> "$FILA"; return
+  fi
+  if restic -r "$DESTINO" --password-file "$ARQ_SENHA" backup --files-from "$lote.existentes" --tag ipeos --quiet; then
+    notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "Backup feito: $n arquivo(s)."
+  else
+    notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "O backup falhou. Seus arquivos continuam na fila."
+    cat "$lote" >> "$FILA"
+  fi
+}
+
+while true; do
+  sleep 20
+  [[ -s "$FILA" ]] || continue
+  agora=$(date +%s)
+  (( agora >= $(cat "$PROXIMO") )) || continue
+  # Espera um pouco depois do último arquivo salvo (você pode estar no meio do trabalho).
+  (( agora - $(stat -c %Y "$FILA") >= ${ESPERA_SEG:-30} )) || continue
+  n=$(sort -u "$FILA" | wc -l)
+  kdialog --title "Backup do IpeOS" --yesnocancel \
+    "$n arquivo(s) mudaram.\nFazer o backup agora?" \
+    --yes-label "Agora" --no-label "Depois" --cancel-label "Hoje não"
+  case $? in
+    0) fazer_backup ;;
+    1) echo $(( $(date +%s) + ${ADIAR_MIN:-60} * 60 )) > "$PROXIMO" ;;
+    *) echo "$(date -d 'tomorrow 00:00' +%s)" > "$PROXIMO" ;;
+  esac
+done

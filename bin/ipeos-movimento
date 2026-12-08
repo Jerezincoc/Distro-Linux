@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# IpeOS: velocidade das animações.   ipeos-movimento suave | rapido | reduzido | desligado
+#   suave (padrão, ~0,2 s nas janelas) | rapido | reduzido (quase sem) | desligado
+case "${1:-}" in
+  suave)     f=1.0 ;;
+  rapido)    f=0.6 ;;
+  reduzido)  f=0.25 ;;
+  desligado) f=0 ;;
+  *) echo "Uso: ipeos-movimento suave|rapido|reduzido|desligado"; exit 1 ;;
+esac
+kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "$f"
+QDBUS="$(command -v qdbus6 || command -v qdbus-qt6 || true)"
+[[ -n "$QDBUS" ]] && "$QDBUS" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+echo "Animações: $1"

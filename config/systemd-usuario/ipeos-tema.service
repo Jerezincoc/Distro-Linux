@@ -1,0 +1,6 @@
+[Unit]
+Description=IpeOS: aplica o tema claro/escuro da hora
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ipeos-tema aplicar

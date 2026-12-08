@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# IpeOS: roda um comando longo e AVISA quando ele terminar.
+#   ipeos-aviso "Render da cena" -- blender -b cena.blend -a
+#   ipeos-aviso "Download do jogo" -- aria2c https://...
+# Os avisos ficam silenciados nos modos Jogo e Estudo (veja ipeos-silenciar).
+set -uo pipefail
+nome="${1:-Tarefa}"; shift || true
+[[ "${1:-}" == "--" ]] && shift
+[[ $# -gt 0 ]] || { echo 'Uso: ipeos-aviso "Nome" -- comando args...'; exit 1; }
+"$@"; codigo=$?
+if [[ $codigo -eq 0 ]]; then
+  notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "$nome terminou."
+else
+  notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "$nome parou com erro (código $codigo)."
+fi
+exit $codigo

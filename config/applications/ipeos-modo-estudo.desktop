@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Modo Estudo
+Comment=Modo Estudo
+Exec=ipeos-modo estudo
+Icon=accessories-dictionary
+Categories=Utility;
+Terminal=false
+X-KDE-Shortcuts=Meta+2

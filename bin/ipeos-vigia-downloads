@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# IpeOS: avisa quando um download termina na pasta Downloads
+# e quando um render do Blender termina (o Blender deixa um arquivinho em /mnt/blender/.ipeos).
+# Navegadores baixam em arquivo temporário (.crdownload/.part) e, ao terminar,
+# renomeiam para o nome final. É esse "renomear" que este programa percebe.
+set -euo pipefail
+PASTA="$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")"
+mkdir -p "$PASTA"
+
+# Render do Blender (arquivo deixado por config/blender/ipeos_aviso.py)
+RENDER="/mnt/blender/.ipeos"
+if [[ -d /mnt/blender ]]; then
+  mkdir -p "$RENDER" 2>/dev/null || true
+  (
+    inotifywait -m -q -e close_write --format '%f' "$RENDER" | while read -r nome; do
+      case "$nome" in
+        render-terminou)  notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "O render do Blender terminou." ;;
+        render-cancelado) notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "O render do Blender foi cancelado." ;;
+      esac
+    done
+  ) &
+fi
+trap 'kill 0' EXIT
+
+inotifywait -m -q -e moved_to --format '%f' "$PASTA" | while read -r nome; do
+  case "$nome" in
+    *.crdownload|*.part|*.tmp|.*) continue ;;
+  esac
+  notify-send -a IpeOS -i folder-download "IpeOS" "Download concluído: $nome"
+done

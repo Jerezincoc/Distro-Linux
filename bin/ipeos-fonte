@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# IpeOS: troca a fonte da interface ou do terminal.
+#   ipeos-fonte interface "Atkinson Hyperlegible"      (padrão: Inter)
+#   ipeos-fonte codigo "Fira Code"                      (padrão: JetBrains Mono)
+# Fontes livres sugeridas: Inter, Atkinson Hyperlegible, Lexend, IBM Plex Sans | JetBrains Mono, Fira Code.
+set -euo pipefail
+tipo="${1:-}"; nome="${2:-}"
+[[ -n "$tipo" && -n "$nome" ]] || { echo 'Uso: ipeos-fonte interface|codigo "Nome da fonte"'; exit 1; }
+fc-list : family | grep -qiF "$nome" || { echo "Fonte '$nome' não instalada (veja pacotes/dnf.txt)."; exit 1; }
+f() { echo "$nome,$1,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"; }
+case "$tipo" in
+  interface)
+    for k in font menuFont toolBarFont; do kwriteconfig6 --file kdeglobals --group General --key "$k" "$(f 10)"; done
+    kwriteconfig6 --file kdeglobals --group General --key smallestReadableFont "$(f 8)" ;;
+  codigo)
+    kwriteconfig6 --file kdeglobals --group General --key fixed "$(f 10)"
+    p="$HOME/.local/share/konsole/IpeOS.profile"
+    [[ -f "$p" ]] && kwriteconfig6 --file "$p" --group Appearance --key Font "$nome,11,-1,5,50,0,0,0,0,0" ;;
+  *) echo "Tipo inválido."; exit 1 ;;
+esac
+echo "Fonte alterada. Abra os programas de novo (ou saia e entre) para ver em tudo."

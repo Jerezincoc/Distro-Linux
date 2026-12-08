@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# IpeOS: guardião do modo Standby.
+# Enquanto houver render ou download rodando, impede o PC de dormir.
+# Quando tudo ficar parado por um tempo, solta o bloqueio (e, se você quiser, suspende).
+#
+# Configuração opcional em ~/.config/ipeos/standby.conf:
+#   PROCESSOS="blender,aria2c,curl,wget,steam,brave"   # quem conta como "trabalho"
+#   LIMITE_CPU=60            # % de CPU somada desses processos
+#   LIMITE_REDE_KB=300       # KB/s de download
+#   MINUTOS_PARADO=10        # quanto tempo parado até soltar
+#   SUSPENDER_AO_FIM=0       # 1 = suspende o PC quando acabar
+set -euo pipefail
+PROCESSOS="blender,aria2c,curl,wget,steam,brave"
+LIMITE_CPU=60; LIMITE_REDE_KB=300; MINUTOS_PARADO=10; SUSPENDER_AO_FIM=0
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/ipeos/standby.conf"
+# shellcheck disable=SC1090
+[[ -f "$CONF" ]] && source "$CONF"
+
+bytes_rx() { awk -F'[: ]+' 'NR>2 && $2!="lo" {s+=$3} END{print s+0}' /proc/net/dev; }
+ocupado() {
+  local cpu rx1 rx2 kb
+  cpu="$(ps -C "$PROCESSOS" -o pcpu= 2>/dev/null | awk '{s+=$1} END{print int(s+0)}')"
+  rx1="$(bytes_rx)"; sleep 5; rx2="$(bytes_rx)"
+  kb=$(( (rx2 - rx1) / 1024 / 5 ))
+  (( cpu >= LIMITE_CPU || kb >= LIMITE_REDE_KB ))
+}
+
+inibidor_pid=""
+segurar() {   # impede suspensão (só "sleep"; NÃO impede as telas de ficarem apagadas)
+  if [[ -z "$inibidor_pid" ]] || ! kill -0 "$inibidor_pid" 2>/dev/null; then
+    systemd-inhibit --what=sleep --who=IpeOS --why="Standby: render ou download em andamento" \
+      --mode=block sleep infinity &
+    inibidor_pid=$!
+  fi
+}
+soltar() { [[ -n "$inibidor_pid" ]] && kill "$inibidor_pid" 2>/dev/null || true; inibidor_pid=""; }
+trap soltar EXIT
+
+parado=0
+segurar            # começa segurando; só solta depois de ficar parado
+while true; do
+  if ocupado; then
+    parado=0; segurar
+  else
+    parado=$(( parado + 1 ))
+    if (( parado * 10 >= MINUTOS_PARADO * 60 )); then
+      soltar
+      notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "Tudo terminou. Standby liberou o PC." 2>/dev/null || true
+      [[ "$SUSPENDER_AO_FIM" == "1" ]] && systemctl suspend
+      exit 0
+    fi
+  fi
+  sleep 5   # (+5 s dentro de "ocupado" = ciclo de ~10 s)
+done
