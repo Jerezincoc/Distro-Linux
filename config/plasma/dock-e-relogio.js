@@ -11,7 +11,7 @@ var apps = [
   "applications:org.kde.dolphin.desktop",
   "applications:brave-browser.desktop",
   "applications:org.kde.konsole.desktop",
-  "applications:codium.desktop",
+  "applications:code.desktop",
   "applications:org.blender.Blender.desktop",
   "applications:com.valvesoftware.Steam.desktop",
   "applications:md.obsidian.Obsidian.desktop",

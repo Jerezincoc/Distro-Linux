@@ -1,0 +1,16 @@
+[Unit]
+Description=IpeOS: backup como administrador (restic, incremental)
+RequiresMountsFor=/mnt/backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ipeos-backup-agora
+Nice=10
+IOSchedulingClass=idle
+# Proteções: lê as suas pastas, mas só escreve no disco de backup e no cache.
+ProtectSystem=strict
+ReadWritePaths=/mnt/backup
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+CacheDirectory=ipeos-restic

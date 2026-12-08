@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Passo 1: liga os "lojas de programas" extras (RPM Fusion, Brave, VSCodium, Flathub).
+# Passo 1: liga os "lojas de programas" extras (RPM Fusion, Brave, VS Code, Flathub).
 # Pode rodar quantas vezes quiser: só adiciona o que ainda não existe.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/comum.sh"
@@ -32,21 +32,23 @@ REPO
   fi
 fi
 
-# --- VSCodium (repositório oficial da comunidade) ---
-if [[ ! -f /etc/yum.repos.d/vscodium.repo ]]; then
-  log "Adicionando repositório do VSCodium"
+# --- VS Code (repositório oficial da Microsoft) ---
+# Escolha do usuário: VS Code no lugar do VSCodium, porque as extensões do Claude Code e do
+# Codex são publicadas para ele. A telemetria da Microsoft é desligada no passo 9 (agentes).
+if [[ ! -f /etc/yum.repos.d/vscode.repo ]]; then
+  log "Adicionando repositório do VS Code"
   if [[ "$IPEOS_SIMULAR" == "1" ]]; then
-    echo "[simulação] criaria /etc/yum.repos.d/vscodium.repo"
+    echo "[simulação] criaria /etc/yum.repos.d/vscode.repo"
   else
-    cat > /etc/yum.repos.d/vscodium.repo <<'REPO'
-[vscodium]
-name=VSCodium
-baseurl=https://download.vscodium.com/rpms/
+    cat > /etc/yum.repos.d/vscode.repo <<'REPO'
+[code]
+name=Visual Studio Code
+baseurl=https://packages.microsoft.com/yumrepos/vscode
 enabled=1
+autorefresh=1
+type=rpm-md
 gpgcheck=1
-repo_gpgcheck=1
-gpgkey=https://gitlab.com/paulcarroll/vscodium-deb-rpm-repo/-/raw/master/pub.gpg
-metadata_expire=1h
+gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 REPO
   fi
 fi

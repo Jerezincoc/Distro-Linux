@@ -101,7 +101,7 @@ rápido entre os dois últimos.
 
 - Se algum app **parece ter arquivo não salvo**, o carrossel **pergunta antes** e mostra quais.
   "Parece" porque não existe um jeito universal de saber: o IpeOS olha o título da janela
-  (`*arquivo`, `arquivo*`, `●`, "modificado"), que é o sinal que Blender, OnlyOffice, VSCodium,
+  (`*arquivo`, `arquivo*`, `●`, "modificado"), que é o sinal que Blender, OnlyOffice, VS Code,
   Krita e os apps do KDE usam.
 - De qualquer forma, **cada app ainda pergunta** "salvar?" antes de fechar, porque o carrossel só
   **pede** para fechar (como clicar no × da janela). Se um app ficar perguntando, o carrossel sai da

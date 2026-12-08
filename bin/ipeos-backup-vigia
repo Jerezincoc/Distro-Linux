@@ -2,7 +2,9 @@
 # IpeOS: backup que PERGUNTA.
 # Quando você salva arquivos nas pastas vigiadas, depois de uns instantes aparece:
 #   "Fazer backup agora ou depois?"
-#   Agora  -> copia SÓ os arquivos que mudaram (restic, incremental) para o HD
+#   Agora  -> pede ao sistema o backup (restic, incremental, só o que mudou) para o HD.
+#             O backup roda como ADMINISTRADOR (ipeos-backup.service): este programa não
+#             consegue apagar nem ler o backup, só pedir "faça agora".
 #   Depois -> pergunta de novo em 1 hora
 #   Hoje não -> não pergunta mais até amanhã
 # Os arquivos mudados ficam numa fila, então nada se perde se você disser "depois".
@@ -12,7 +14,7 @@ set -uo pipefail
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/ipeos/backup.conf"
 [[ -f "$CONF" ]] || { echo "Falta $CONF (rode scripts/usuario/40-backup.sh)"; exit 1; }
 # shellcheck disable=SC1090
-source "$CONF"   # define PASTAS, DESTINO, ARQ_SENHA, ESPERA_SEG, ADIAR_MIN
+source "$CONF"   # define PASTAS, ESPERA_SEG, ADIAR_MIN
 ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/ipeos"; mkdir -p "$ESTADO"
 FILA="$ESTADO/backup-fila"; PROXIMO="$ESTADO/backup-proximo-aviso"
 touch "$FILA"; [[ -f "$PROXIMO" ]] || echo 0 > "$PROXIMO"
@@ -29,16 +31,13 @@ trap 'kill $VIGIA 2>/dev/null' EXIT
 fazer_backup() {
   local lote="$ESTADO/backup-lote"
   mv "$FILA" "$lote"; : > "$FILA"          # novos arquivos continuam entrando na fila nova
-  sort -u "$lote" | while read -r f; do [[ -f "$f" ]] && echo "$f"; done > "$lote.existentes"
-  local n; n="$(wc -l < "$lote.existentes")"
-  if ! mountpoint -q "$(dirname "$DESTINO")"; then
-    notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "O disco de backup não está ligado. Tento de novo depois."
-    cat "$lote" >> "$FILA"; return
-  fi
-  if restic -r "$DESTINO" --password-file "$ARQ_SENHA" backup --files-from "$lote.existentes" --tag ipeos --quiet; then
-    notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "Backup feito: $n arquivo(s)."
+  local n; n="$(sort -u "$lote" | wc -l)"
+  # Liga o serviço do administrador e espera ele terminar (permissão dada em scripts/08-backup.sh).
+  if systemctl start --wait ipeos-backup.service; then
+    notify-send -a IpeOS -i emblem-ok-symbolic "IpeOS" "Backup feito ($n arquivo(s) mudaram)."
   else
-    notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" "O backup falhou. Seus arquivos continuam na fila."
+    notify-send -a IpeOS -u critical -i dialog-warning "IpeOS" \
+      "O backup não foi feito (disco de backup desligado?). Pergunto de novo depois. Detalhes: journalctl -u ipeos-backup"
     cat "$lote" >> "$FILA"
   fi
 }

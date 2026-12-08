@@ -22,7 +22,7 @@ Certeza (✅ verificado em doc oficial nesta pesquisa, 🟡 conhecido mas a test
 | 14 | **Konsole / terminal (visual Kali)** | P2 | Perfil `.profile` + esquema `.colorscheme` no Konsole, `PS1` de duas linhas no `/etc/skel/.bashrc` | 🟡 só aparência. O prompt `┌──(user@host)-[dir]` precisa de cuidado com acentos e largura; usa JetBrains Mono |
 | 15 | **Papéis de parede animados** | P3 | Plugin de papel de parede QML (thread própria, hoje em pausa), pausando com janela em tela cheia | ❓ não detalhado aqui |
 | 16 | **Sons** | P3 | Tema de sons freedesktop (`/usr/share/sounds/ipeos/`) | ❓ pendente com o usuário |
-| 17 | **GTK/Flatpak/Electron (Brave, VSCodium, Obsidian, Steam)** | P2 | Esses apps ignoram o estilo Qt. Instalar `xdg-desktop-portal-kde`, tema de cores via portal e GTK no mesmo esquema | 🟡 Steam e Brave seguem o esquema de cores só parcialmente: será pelo olho, com lista de exceções |
+| 17 | **GTK/Flatpak/Electron (Brave, VS Code, Obsidian, Steam)** | P2 | Esses apps ignoram o estilo Qt. Instalar `xdg-desktop-portal-kde`, tema de cores via portal e GTK no mesmo esquema | 🟡 Steam e Brave seguem o esquema de cores só parcialmente: será pelo olho, com lista de exceções |
 | 18 | **OnlyOffice** | P2 | Tema "claro/escuro" próprio do app, ligado ao esquema do sistema | ❓ ver se o OnlyOffice acompanha o modo do sistema no Linux |
 
 ## Entrega como produto

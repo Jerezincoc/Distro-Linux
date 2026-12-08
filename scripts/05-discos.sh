@@ -47,8 +47,11 @@ montar() {
     fi
     rodar systemctl daemon-reload
     mountpoint -q "$pt" || rodar mount "$pt" || aviso "Não consegui montar $pt"
-    # Dá a pasta ao seu usuário (senão só o administrador escreve).
-    [[ -d "$pt" ]] && rodar chown "$u:$u" "$pt" || true
+    # Jogos e Blender: a pasta é sua. Backup: fica só do administrador (scripts/08-backup.sh),
+    # para nenhum programa seu conseguir apagar o backup.
+    if [[ "$rot" != "IPEOS-BACKUP" ]]; then
+      [[ -d "$pt" ]] && rodar chown "$u:$u" "$pt" || true
+    fi
   done
   log "Dica: no Steam, adicione /mnt/jogos como biblioteca. O Blender grava em /mnt/blender."
 }

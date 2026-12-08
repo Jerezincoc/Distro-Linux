@@ -1,0 +1,11 @@
+// IpeOS: deixa o seu usuário LIGAR o backup (só isso) sem pedir senha.
+// Ele não consegue parar, mudar nem apagar o backup: só pedir "faça agora".
+// __USUARIO__ é trocado pelo seu nome de usuário em scripts/08-backup.sh.
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "ipeos-backup.service" &&
+        action.lookup("verb") == "start" &&
+        subject.user == "__USUARIO__" && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});
