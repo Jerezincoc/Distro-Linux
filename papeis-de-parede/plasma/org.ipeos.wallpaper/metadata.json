@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": {
+    "Authors": [{ "Name": "IpeOS" }],
+    "Description": "Papéis de parede animados e interativos do IpeOS",
+    "Id": "org.ipeos.wallpaper",
+    "License": "GPL-3.0+",
+    "Name": "IpeOS animado",
+    "Name[pt_BR]": "IpeOS animado",
+    "Version": "0.1.0",
+    "Website": "https://github.com/jerezincoc/distro-linux"
+  },
+  "X-Plasma-API": "declarativeappletscript",
+  "X-Plasma-MainScript": "ui/main.qml"
+}
