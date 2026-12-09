@@ -8,13 +8,14 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 FONT = os.environ.get("IPEOS_INTER", "/usr/share/fonts/opentype/inter/Inter-Medium.otf")
+FONT_FINA = os.environ.get("IPEOS_INTER_FINA", "/usr/share/fonts/opentype/inter/Inter-Light.otf")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "brand/svg"
 
 PAL = {  # tokens/ipeos.tokens.json
-    "claro":  {"accent": "#E8B931", "deep": "#B98A12", "ink": "#292824", "os": "#8A6700"},
-    "escuro": {"accent": "#E8B931", "deep": "#C99A1E", "ink": "#EDEAE3", "os": "#E8B931"},
-    "mono":   {"accent": "#292824", "deep": "#292824", "ink": "#292824", "os": "#292824"},
-    "mono-branco": {"accent": "#FFFFFF", "deep": "#FFFFFF", "ink": "#FFFFFF", "os": "#FFFFFF"},
+    "claro":  {"accent": "#E8B931", "deep": "#B98A12", "ink": "#292824", "os": "#8A6700", "caret": "#8A6700"},
+    "escuro": {"accent": "#E8B931", "deep": "#C99A1E", "ink": "#EDEAE3", "os": "#E8B931", "caret": "#E8B931"},
+    "mono":   {"accent": "#292824", "deep": "#292824", "ink": "#292824", "os": "#292824", "caret": "#292824"},
+    "mono-branco": {"accent": "#FFFFFF", "deep": "#FFFFFF", "ink": "#FFFFFF", "os": "#FFFFFF", "caret": "#FFFFFF"},
 }
 
 def rect(x, y, w, h, r, fill):
@@ -63,24 +64,34 @@ def texto(font, s, x, y, size, fill):
         d.append(pen.getCommands()); cx += gs[gn].width * k
     return f'<path d="{" ".join(d)}" fill="{fill}"/>', cx
 
+def palavra(font, fina, x, y, size, c):
+    """"Ipe" em Inter Medium com o circunflexo (^) na cor de destaque; "OS" em Inter Light (fino)."""
+    t_i, x1 = texto(font, "Ip", x, y, size, c["ink"])
+    t_e, x2 = texto(font, "e", x1, y, size, c["ink"])
+    gs = font.getGlyphSet(); cmap = font.getBestCmap(); k = size / font["head"].unitsPerEm
+    wc = gs[cmap[0x2C6]].width * k; we = x2 - x1
+    cx = x1 + (we - wc) / 2 + CAR_DX * size
+    t_c, _ = texto(font, "\u02c6", cx, y + CAR_DY * size, size, c["caret"])
+    t_os, x3 = texto(fina, "OS", x2 + 0.02 * size, y, size, c["os"])
+    return f"{t_i}\n{t_e}\n{t_c}\n{t_os}", x3
+
+CAR_DX, CAR_DY = 0.0, 0.025  # ajuste fino do circunflexo (fracao do corpo)
+
 def svg(w, h, corpo, titulo):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{titulo}">\n'
             f'<title>{titulo}</title>\n{corpo}\n</svg>\n')
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    font = TTFont(FONT)
+    font = TTFont(FONT); fina = TTFont(FONT_FINA)
     for nome, c in PAL.items():
         open(f"{OUT}/opcao-b-icone-{nome}.svg", "w").write(svg(120, 120, icone_b(c), "IpeOS icone"))
         open(f"{OUT}/opcao-a-arvore-{nome}.svg", "w").write(svg(120, 120, arvore_a(c), "IpeOS arvore"))
-        t1, x = texto(font, "Ipê", 132, 84, 72, c["ink"])
-        t2, x = texto(font, "OS", x + 2, 84, 72, c["os"])
+        pal, x = palavra(font, fina, 132, 84, 72, c)
         open(f"{OUT}/opcao-a-logo-completo-{nome}.svg", "w").write(
-            svg(int(x + 8), 120, f'<g>{arvore_a(c)}</g>\n{t1}\n{t2}', "IpeOS"))
-        t1, x = texto(font, "Ipê", 132, 84, 72, c["ink"])
-        t2, x = texto(font, "OS", x + 2, 84, 72, c["os"])
+            svg(int(x + 8), 120, f'<g>{arvore_a(c)}</g>\n{pal}', "IpeOS"))
         open(f"{OUT}/opcao-b-logo-horizontal-{nome}.svg", "w").write(
-            svg(int(x + 8), 120, f'<g>{icone_b(c)}</g>\n{t1}\n{t2}', "IpeOS"))
+            svg(int(x + 8), 120, f'<g>{icone_b(c)}</g>\n{pal}', "IpeOS"))
 
 if __name__ == "__main__":
     main()
