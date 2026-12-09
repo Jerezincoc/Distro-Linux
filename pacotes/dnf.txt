@@ -37,12 +37,11 @@ fastfetch
 # --- Fontes (padrão Inter + JetBrains Mono; o resto é opcional e escolhível) ---
 rsms-inter-fonts
 jetbrains-mono-fonts
-atkinson-hyperlegible-fonts
 ibm-plex-sans-fonts
 fira-code-fonts
 google-noto-emoji-fonts
-# Lexend: o nome do pacote no Fedora NÃO foi confirmado.
-lexend-fonts
+# Atkinson Hyperlegible e Lexend: não existem como pacote de fonte no Fedora (só dentro do TeX Live).
+# Ficam como opção a instalar à mão (ver docs/pendencias.md); o ipeos-fonte aceita qualquer fonte instalada.
 
 # --- Peças que os scripts do IpeOS usam ---
 kdialog           # janelinhas de pergunta (backup, fechar tudo)
@@ -57,7 +56,8 @@ flatpak
 firewalld
 dnf5-plugin-automatic  # atualizações automáticas
 kscreen           # kscreen-doctor (apagar telas no Standby)
-power-profiles-daemon
+# Perfis de energia (modo Jogo): o Fedora já traz o tuned-ppd, que faz o mesmo papel do
+# power-profiles-daemon. Os dois NÃO convivem, então não instalamos o segundo.
 qt6-qttools       # qdbus6
 xdg-user-dirs
 systemd-udev

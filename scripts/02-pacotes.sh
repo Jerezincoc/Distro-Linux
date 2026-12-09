@@ -12,15 +12,16 @@ for p in "${todos[@]}"; do
   rpm -q "$p" >/dev/null 2>&1 || faltando+=("$p")
 done
 if ((${#faltando[@]})); then
-  log "Instalando ${#faltando[@]} pacotes com o dnf..."
-  # --skip-unavailable: se um nome não existir, o dnf pula em vez de parar tudo.
-  rodar dnf install -y --skip-unavailable "${faltando[@]}"
-  # Mostra o que não foi possível instalar.
-  if [[ "$IPEOS_SIMULAR" != "1" ]]; then
-    for p in "${faltando[@]}"; do
-      rpm -q "$p" >/dev/null 2>&1 || aviso "Pacote não instalado (nome mudou ou não existe): $p"
-    done
-  fi
+  log "Instalando ${#faltando[@]} pacotes com o dnf (um de cada vez: se um falhar, os outros continuam)..."
+  nao_instalados=()
+  for p in "${faltando[@]}"; do
+    rodar dnf install -y --skip-unavailable "$p" || true
+    if [[ "$IPEOS_SIMULAR" != "1" ]] && ! rpm -q "$p" >/dev/null 2>&1; then
+      aviso "Pacote não instalado (nome mudou, não existe ou conflita): $p"
+      nao_instalados+=("$p")
+    fi
+  done
+  ((${#nao_instalados[@]})) && aviso "Resumo, não instalados: ${nao_instalados[*]}"
 else
   log "Todos os pacotes do dnf já estão instalados."
 fi

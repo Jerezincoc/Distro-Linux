@@ -8,7 +8,8 @@ na máquina virtual (veja `testes-vm.md`) antes de instalar no PC de verdade.
 - **Minecraft (launcher oficial):** usei o Flatpak `com.mojang.Minecraft`, que é empacotado pela comunidade, não pela Mojang. A alternativa é baixar o instalador oficial em minecraft.net.
 - **Blender em Flatpak e a RX 7600:** confirmar se o render usa a GPU (HIP). Se não usar, trocar para o Blender do Fedora (`dnf install blender`) ou o tarball oficial.
 - **Steam em Flatpak:** `gamemoderun` dentro da sandbox pode precisar de ajuste. Se der problema, a alternativa é o Steam do RPM Fusion (menos isolado).
-- **Pacotes de fonte:** nomes como `lexend-fonts` e `atkinson-hyperlegible-fonts` podem não existir no Fedora. O instalador pula o que não achar e avisa.
+- **Fontes Atkinson Hyperlegible e Lexend:** não existem como pacote no Fedora (confirmado na VM, Fedora 45). Foram tiradas da lista. Opção futura: baixar os arquivos .ttf (licença OFL) para `~/.local/share/fonts`. Inter, JetBrains Mono, IBM Plex e Fira Code seguem no dnf.
+- **Perfis de energia:** o Fedora usa `tuned-ppd` (conflita com `power-profiles-daemon`). O `ipeos-modo` fala com qualquer um dos dois pelo D-Bus.
 - **Repositórios da Brave e do VS Code:** endereços conforme a documentação deles; conferir antes de publicar a ISO.
 
 ## Interface
