@@ -11,7 +11,7 @@ Faça tudo isto numa VM com a ISO oficial do **Fedora KDE** (use btrfs e marque 
 - [ ] Dock aparece no(s) monitor(es) e se esconde; botão Iniciar abre o menu; posição pode ser mudada.
 - [ ] Meta+Shift+seta move janela para o outro monitor.
 - [ ] Meta+1 / 2 / 3 trocam de modo; apertar de novo volta ao normal.
-- [ ] Modo Jogo: aviso de teste (`notify-send teste`) não aparece; `powerprofilesctl get` mostra `performance`.
+- [ ] Modo Jogo: aviso de teste (`notify-send teste`) não aparece; `powerprofilesctl get` (ou `busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile`) mostra `performance`.
 - [ ] Standby: telas apagam; `systemd-inhibit --list` mostra "IpeOS" enquanto roda `sleep 600 &` com CPU alta (ex.: `stress` ou render).
 - [ ] Meta+Shift+Q pergunta e fecha tudo; um editor com arquivo não salvo pergunta antes.
 - [ ] Meta+Tab abre a visão geral.

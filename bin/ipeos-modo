@@ -17,13 +17,18 @@ novo="${1:-}"
 [[ "$novo" == "$atual" && "$novo" != "normal" ]] && novo="normal"   # apertar de novo = sair do modo
 
 av() { command -v notify-send >/dev/null && notify-send -a IpeOS -i "$2" "IpeOS" "$1" || true; }
+# Perfil de energia: serve para power-profiles-daemon e para o tuned-ppd (padrão do Fedora).
+perfil() {
+  if command -v powerprofilesctl >/dev/null 2>&1; then powerprofilesctl set "$1" 2>/dev/null && return 0; fi
+  busctl set-property net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile s "$1" 2>/dev/null || true
+}
 parar() { systemctl --user stop "$1.service" 2>/dev/null || true; }
 iniciar() { systemd-run --user --collect --quiet --unit="$1" -- "${@:2}"; }
 
 # --- 1) Desfaz o que o modo anterior ligou ---
 parar ipeos-silenciar
 parar ipeos-standby
-powerprofilesctl set balanced 2>/dev/null || true
+perfil balanced
 # O papel de parede animado (feito depois) é um processo chamado "ipeos-papel".
 # SIGCONT = continua. Se o programa ainda não existe, não acontece nada.
 pkill -CONT -f ipeos-papel 2>/dev/null || true
@@ -33,7 +38,7 @@ rm -f "${XDG_RUNTIME_DIR:-/tmp}/ipeos-papel-pausado"
 case "$novo" in
   jogo)
     iniciar ipeos-silenciar /usr/local/bin/ipeos-silenciar "Modo Jogo"
-    powerprofilesctl set performance 2>/dev/null || true
+    perfil performance
     pkill -STOP -f ipeos-papel 2>/dev/null || true                 # pausa o papel animado
     touch "${XDG_RUNTIME_DIR:-/tmp}/ipeos-papel-pausado"
     msg="Modo Jogo ligado. Dica: no Steam use  gamemoderun %command%  nas opções de inicialização."
